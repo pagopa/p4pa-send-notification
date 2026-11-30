@@ -4052,6 +4052,9 @@
           "campaignId" : {
             "type" : "string"
           },
+          "externalCampaignId" : {
+            "type" : "string"
+          },
           "orgSubUnitCode" : {
             "type" : "string"
           }
@@ -4338,6 +4341,9 @@
             "type" : "string"
           },
           "campaignId" : {
+            "type" : "string"
+          },
+          "externalCampaignId" : {
             "type" : "string"
           },
           "paProtocolNumber" : {

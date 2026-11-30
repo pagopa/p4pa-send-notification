@@ -38,6 +38,7 @@ public class SendNotificationNoPII extends BaseEntity implements NoPIIEntity<Sen
   private String orgSubUnitCode;
   @NotNull
   private String campaignId;
+  private String externalCampaignId;
   private String paProtocolNumber;
   private List<PuRecipientNoPIIDTO> recipients;
   private List<DocumentDTO> documents;

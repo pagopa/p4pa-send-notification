@@ -6,7 +6,6 @@ import it.gov.pagopa.pu.send.dto.generated.Payment;
 import it.gov.pagopa.pu.send.dto.generated.SendNotificationDTO;
 import it.gov.pagopa.pu.send.dto.generated.SendNotificationPaymentsDTO;
 import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
-import it.gov.pagopa.pu.send.service.CampaignService;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -18,18 +17,12 @@ import java.util.stream.Collectors;
 @Service
 public class SendNotification2SendNotificationDTOMapper {
 
-  private final CampaignService campaignService;
-
-  public SendNotification2SendNotificationDTOMapper(CampaignService campaignService) {
-    this.campaignService = campaignService;
-  }
-
   public SendNotificationDTO mapToSendNotificationDTO (SendNotificationNoPII sendNotificationNoPII) {
     SendNotificationDTO notificationDTO = new SendNotificationDTO();
 
     notificationDTO.setSendNotificationId(sendNotificationNoPII.getSendNotificationId());
     notificationDTO.setCampaignId(sendNotificationNoPII.getCampaignId());
-    notificationDTO.setExternalCampaignId(campaignService.getCampaignById(sendNotificationNoPII.getCampaignId()).getExternalId());
+    notificationDTO.setExternalCampaignId(sendNotificationNoPII.getExternalCampaignId());
     notificationDTO.setOrganizationId(sendNotificationNoPII.getOrganizationId());
     notificationDTO.setOrgSubUnitCode(sendNotificationNoPII.getOrgSubUnitCode());
     notificationDTO.setIun(sendNotificationNoPII.getIun());

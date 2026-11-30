@@ -6,8 +6,6 @@ import it.gov.pagopa.pu.send.dto.generated.LegalFactDTO;
 import it.gov.pagopa.pu.send.dto.pii.SendNotificationPIIDTO;
 import it.gov.pagopa.pu.send.enums.NotificationStatus;
 import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
-import java.util.List;
-
 import it.gov.pagopa.send.dto.generated.NotificationFeePolicyDTO;
 import it.gov.pagopa.send.dto.generated.SentNotificationV25DTO;
 import jakarta.persistence.EnumType;
@@ -16,6 +14,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 @Data
 @Builder
@@ -47,6 +47,7 @@ public class SendNotification implements FullEntityPIIDTO<SendNotificationNoPII,
   private String pagoPaIntMode;
   private List<LegalFactDTO> legalFacts;
   private String campaignId;
+  private String externalCampaignId;
   private String orgSubUnitCode;
 
   @JsonIgnore
