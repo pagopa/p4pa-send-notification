@@ -157,8 +157,12 @@ class SendNotification2SendNotificationDTOMapperTest {
     assertNotNull(mappedSendNotificationDTO);
     assertEquals(sendNotificationNoPII.getSendNotificationId(), mappedSendNotificationDTO.getSendNotificationId());
     assertEquals(sendNotificationNoPII.getCampaignId(), mappedSendNotificationDTO.getCampaignId());
+    assertEquals(sendNotificationNoPII.getExternalCampaignId(), mappedSendNotificationDTO.getExternalCampaignId());
     assertEquals(sendNotificationNoPII.getOrganizationId(), mappedSendNotificationDTO.getOrganizationId());
+    assertEquals(sendNotificationNoPII.getOrgSubUnitCode(), mappedSendNotificationDTO.getOrgSubUnitCode());
     assertEquals(sendNotificationNoPII.getIun(), mappedSendNotificationDTO.getIun());
+    assertEquals(sendNotificationNoPII.getTaxonomyCode(), mappedSendNotificationDTO.getTaxonomyCode());
+    assertEquals(sendNotificationNoPII.getRecipients().size(), mappedSendNotificationDTO.getRecipientsCount());
     assertEquals(sendNotificationNoPII.getStatus(), mappedSendNotificationDTO.getStatus());
     assertEquals(sendNotificationNoPII.getSubject(), mappedSendNotificationDTO.getSubject());
     assertEquals(expectedPayments, mappedSendNotificationDTO.getPayments());
@@ -174,10 +178,13 @@ class SendNotification2SendNotificationDTOMapperTest {
 
     sendNotificationNoPII.setSendNotificationId("12345");
     sendNotificationNoPII.setOrganizationId(1L);
+    sendNotificationNoPII.setOrgSubUnitCode("orgSubUnitCode");
     sendNotificationNoPII.setIun("IUN");
+    sendNotificationNoPII.setTaxonomyCode("taxonomyCode");
     sendNotificationNoPII.setStatus(NotificationStatus.IN_VALIDATION);
     sendNotificationNoPII.setRecipients(List.of(recipient));
     sendNotificationNoPII.setCampaignId("CAMPAIGN_ID1");
+    sendNotificationNoPII.setExternalCampaignId("EXTERNAL_CAMPAIGN_ID1");
     sendNotificationNoPII.setSubject("SUBJECT");
     sendNotificationNoPII.setHistory(Collections.emptyList());
     sendNotificationNoPII.setNotificationRequestId("NOTIFICATION_REQUEST_ID1");

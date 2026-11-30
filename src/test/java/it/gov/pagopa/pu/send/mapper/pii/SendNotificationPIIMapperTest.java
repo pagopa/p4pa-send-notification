@@ -100,6 +100,7 @@ class SendNotificationPIIMapperTest extends BasePIIMapperTest<SendNotification, 
     assertEquals(noPii.getVat(), result.getVat());
     assertEquals(noPii.getPagoPaIntMode(), result.getPagoPaIntMode());
     assertSame(noPii.getCampaignId(), result.getCampaignId());
+    assertSame(noPii.getExternalCampaignId(), result.getExternalCampaignId());
     assertSame(noPii.getOrgSubUnitCode(), result.getOrgSubUnitCode());
     assertSame(noPii, result.getNoPII());
   }
@@ -119,6 +120,7 @@ class SendNotificationPIIMapperTest extends BasePIIMapperTest<SendNotification, 
     assertNotNull(result);
     assertEquals(sendNotification.getSendNotificationId(), result.getSendNotificationId());
     assertEquals(sendNotification.getSubject(), result.getSubject());
+    assertEquals(sendNotification.getExternalCampaignId(), result.getExternalCampaignId());
     assertEquals(expectedHash, result.getRecipients().getFirst().getFiscalCodeHash());
     assertEquals(sendNotification.getPuRecipients().getFirst().getPuPayments(), result.getRecipients().getFirst().getPuPayments());
   }
@@ -141,6 +143,7 @@ class SendNotificationPIIMapperTest extends BasePIIMapperTest<SendNotification, 
     noPii.setPaProtocolNumber("PP001");
     noPii.setPersonalDataId(personalDataId);
     noPii.setCampaignId("CAMPAIGN_ID123");
+    noPii.setExternalCampaignId("EXTERNAL_CAMPAIGN_ID123");
     noPii.setOrgSubUnitCode("sub01");
 
     PuRecipientNoPIIDTO recipient = new PuRecipientNoPIIDTO("HASHED_TAX_ID".getBytes(), List.of(buildPuPayment()));
