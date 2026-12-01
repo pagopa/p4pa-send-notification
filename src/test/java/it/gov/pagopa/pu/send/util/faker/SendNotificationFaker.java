@@ -1,9 +1,9 @@
 package it.gov.pagopa.pu.send.util.faker;
 
-import it.gov.pagopa.send.dto.generated.LegalFactCategoryDTO;
 import it.gov.pagopa.pu.send.dto.SendNotification;
 import it.gov.pagopa.pu.send.dto.generated.LegalFactDTO;
 import it.gov.pagopa.pu.send.enums.NotificationStatus;
+import it.gov.pagopa.send.dto.generated.LegalFactCategoryDTO;
 import it.gov.pagopa.send.dto.generated.NotificationFeePolicyDTO;
 import it.gov.pagopa.send.dto.generated.SentNotificationV25DTO;
 
@@ -41,6 +41,7 @@ public class SendNotificationFaker {
         .category(LegalFactCategoryDTO.ANALOG_DELIVERY)
         .build()))
       .campaignId("CAMPAIGN_ID123")
+      .externalCampaignId("EXTERNAL_CAMPAIGN_ID123")
       .orgSubUnitCode("sub01")
       .build();
   }

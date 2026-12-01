@@ -7,6 +7,7 @@ import it.gov.pagopa.pu.send.dto.generated.SendNotificationDTO;
 import it.gov.pagopa.pu.send.dto.generated.SendNotificationPaymentsDTO;
 import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Objects;
@@ -21,13 +22,17 @@ public class SendNotification2SendNotificationDTOMapper {
 
     notificationDTO.setSendNotificationId(sendNotificationNoPII.getSendNotificationId());
     notificationDTO.setCampaignId(sendNotificationNoPII.getCampaignId());
+    notificationDTO.setExternalCampaignId(sendNotificationNoPII.getExternalCampaignId());
     notificationDTO.setOrganizationId(sendNotificationNoPII.getOrganizationId());
+    notificationDTO.setOrgSubUnitCode(sendNotificationNoPII.getOrgSubUnitCode());
     notificationDTO.setIun(sendNotificationNoPII.getIun());
     notificationDTO.setStatus(sendNotificationNoPII.getStatus());
     notificationDTO.setPayments(buildPayments(sendNotificationNoPII));
     notificationDTO.setSubject(sendNotificationNoPII.getSubject());
     notificationDTO.setHistory(sendNotificationNoPII.getHistory());
     notificationDTO.setNotificationRequestId(sendNotificationNoPII.getNotificationRequestId());
+    notificationDTO.setTaxonomyCode(sendNotificationNoPII.getTaxonomyCode());
+    notificationDTO.setRecipientsCount(CollectionUtils.isEmpty(sendNotificationNoPII.getRecipients())? 0: sendNotificationNoPII.getRecipients().size());
 
     return notificationDTO;
   }
