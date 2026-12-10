@@ -27,6 +27,11 @@ java {
   }
 }
 
+tasks.withType<JavaCompile>().configureEach {
+  options.encoding = "UTF-8"
+  options.compilerArgs.addAll(listOf("-Xlint:unchecked", "-Xmaxwarns", "-1", "-Xlint:deprecation"))
+}
+
 configurations {
   compileOnly {
     extendsFrom(configurations.annotationProcessor.get())
@@ -230,16 +235,19 @@ tasks.register<GenerateTask>("openApiGenerateP4PASend") {
   )
   configOptions.set(
     mapOf(
+      "generateJsonIncludeAnnotations" to "true",
+      "generateJsonSetterNullsAnnotations" to "false",
       "dateLibrary" to "java8",
       "requestMappingMode" to "api_interface",
       "useSpringBoot4" to "true",
+      "useJspecify" to "true",
       "useJackson3" to "true",
       "interfaceOnly" to "true",
       "useTags" to "true",
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)",
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)",
       "serializationLibrary" to "jackson",
       "serializableModel" to "true"
     )
@@ -272,6 +280,7 @@ tasks.register<GenerateTask>("openApiGenerateSendClient") {
       "openApiNullable" to "false",
       "dateLibrary" to "java8",
       "useSpringBoot4" to "true",
+      "useJspecify" to "true",
       "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "false",
@@ -282,6 +291,8 @@ tasks.register<GenerateTask>("openApiGenerateSendClient") {
     )
   )
   library.set("resttemplate")
+
+  workerIsolation.set("process")
 }
 
 tasks.register<GenerateTask>("openApiGenerateORGANIZATION") {
@@ -301,6 +312,7 @@ tasks.register<GenerateTask>("openApiGenerateORGANIZATION") {
       "dateLibrary" to "java8",
       "serializableModel" to "true",
       "useSpringBoot4" to "true",
+      "useJspecify" to "true",
       "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
@@ -310,10 +322,12 @@ tasks.register<GenerateTask>("openApiGenerateORGANIZATION") {
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
   library.set("resttemplate")
+
+  workerIsolation.set("process")
 }
 
 tasks.register<GenerateTask>("openApiGenerateWORKFLOWHUB") {
@@ -344,6 +358,7 @@ tasks.register<GenerateTask>("openApiGenerateWORKFLOWHUB") {
       "dateLibrary" to "java8",
       "serializableModel" to "true",
       "useSpringBoot4" to "true",
+      "useJspecify" to "true",
       "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
@@ -353,10 +368,12 @@ tasks.register<GenerateTask>("openApiGenerateWORKFLOWHUB") {
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
   library.set("resttemplate")
+
+  workerIsolation.set("process")
 }
 
 tasks.register<GenerateTask>("openApiGenerateDEBTPOSITIONS") {
@@ -377,6 +394,7 @@ tasks.register<GenerateTask>("openApiGenerateDEBTPOSITIONS") {
       "dateLibrary" to "java8",
       "serializableModel" to "true",
       "useSpringBoot4" to "true",
+      "useJspecify" to "true",
       "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
@@ -386,10 +404,12 @@ tasks.register<GenerateTask>("openApiGenerateDEBTPOSITIONS") {
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
   library.set("resttemplate")
+
+  workerIsolation.set("process")
 }
 
 tasks.register<GenerateTask>("openApiGeneratePDND") {
@@ -410,6 +430,7 @@ tasks.register<GenerateTask>("openApiGeneratePDND") {
       "dateLibrary" to "java8",
       "serializableModel" to "true",
       "useSpringBoot4" to "true",
+      "useJspecify" to "true",
       "useJackson3" to "true",
       "useJakartaEe" to "true",
       "useOneOfInterfaces" to "true",
@@ -419,8 +440,10 @@ tasks.register<GenerateTask>("openApiGeneratePDND") {
       "generateConstructorWithAllArgs" to "true",
       "generatedConstructorWithRequiredArgs" to "true",
       "enumPropertyNaming" to "original",
-      "additionalModelTypeAnnotations" to "@lombok.experimental.SuperBuilder(toBuilder = true)"
+      "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
   library.set("resttemplate")
+
+  workerIsolation.set("process")
 }
