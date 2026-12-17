@@ -135,7 +135,7 @@ class CampaignControllerTest {
 
     when(campaignServiceMock.getCampaignSendNotifications(filters,fiscalCode,pageable)).thenReturn(expectedResponse);
 
-    ResponseEntity<PagedSendNotifications> response = campaignController.findCampaignSendNotifications(filters.getCampaignId(), filters.getOrganizationId(), filters.getIun(), filters.getDateFrom(), filters.getDateTo(), filters.getStatuses(), fiscalCode, pageable);
+    ResponseEntity<PagedSendNotifications> response = campaignController.findCampaignSendNotifications(filters.getCampaignId(), filters.getOrganizationId(), filters.getIun(), filters.getDateTimeFrom(), filters.getDateTimeTo(), filters.getStatuses(), fiscalCode, pageable);
 
     Assertions.assertNotNull(response);
     Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
