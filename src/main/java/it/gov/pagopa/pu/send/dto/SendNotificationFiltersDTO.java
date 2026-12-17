@@ -17,8 +17,8 @@ public class SendNotificationFiltersDTO {
     private String campaignId;
     private Long organizationId;
     private String iun;
-    private OffsetDateTime dateFrom;
-    private OffsetDateTime dateTo;
+    private OffsetDateTime dateTimeFrom;
+    private OffsetDateTime dateTimeTo;
     private List<NotificationStatus> statuses;
     private byte[] fiscalCodeHash;
 }

@@ -332,10 +332,10 @@ public class SendNotificationNoPIIRepositoryExtImpl implements SendNotificationN
     if(StringUtils.isNotBlank(sendNotificationFiltersDTO.getIun())){
       query.addCriteria(Criteria.where(SendNotificationNoPII.Fields.iun).is(sendNotificationFiltersDTO.getIun()));
     }
-    if(sendNotificationFiltersDTO.getDateFrom()!=null && sendNotificationFiltersDTO.getDateTo()!=null){
+    if(sendNotificationFiltersDTO.getDateTimeFrom()!=null && sendNotificationFiltersDTO.getDateTimeTo()!=null){
       query.addCriteria(Criteria.where(BaseEntity.Fields.creationDate)
-        .gte(DateUtils.toLocalDateTime(sendNotificationFiltersDTO.getDateFrom()))
-        .lte(DateUtils.toLocalDateTime(sendNotificationFiltersDTO.getDateTo())));
+        .gte(DateUtils.toLocalDateTime(sendNotificationFiltersDTO.getDateTimeFrom()))
+        .lte(DateUtils.toLocalDateTime(sendNotificationFiltersDTO.getDateTimeTo())));
     }
     if(!CollectionUtils.isEmpty(sendNotificationFiltersDTO.getStatuses())){
       query.addCriteria(Criteria.where(Fields.status).in(sendNotificationFiltersDTO.getStatuses()));
