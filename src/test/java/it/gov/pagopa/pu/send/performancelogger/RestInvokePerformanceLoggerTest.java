@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.send.performancelogger;
 
-import it.gov.pagopa.pu.send.util.MemoryAppender;
-import it.gov.pagopa.pu.send.util.UtilitiesTest;
+import it.gov.pagopa.pu.send.utils.MemoryAppender;
+import it.gov.pagopa.pu.send.utils.UtilitiesTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;

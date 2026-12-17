@@ -2,7 +2,7 @@ package it.gov.pagopa.pu.send.service;
 
 import it.gov.pagopa.pu.send.exception.DeleteFileException;
 import it.gov.pagopa.pu.send.exception.UploadFileException;
-import it.gov.pagopa.pu.send.util.AESUtils;
+import it.gov.pagopa.pu.send.utils.AESUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

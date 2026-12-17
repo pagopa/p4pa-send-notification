@@ -5,7 +5,7 @@ import it.gov.pagopa.send.dto.generated.NotificationPriceResponseV23DTO;
 import it.gov.pagopa.pu.send.controller.generated.SendApi;
 import it.gov.pagopa.pu.send.dto.generated.*;
 import it.gov.pagopa.pu.send.service.SendFacadeService;
-import it.gov.pagopa.pu.send.util.SecurityUtils;
+import it.gov.pagopa.pu.send.utils.SecurityUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;

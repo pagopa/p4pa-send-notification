@@ -3,7 +3,7 @@ package it.gov.pagopa.pu.send.connector.debtpositions.client;
 import it.gov.pagopa.pu.debtpositions.client.generated.DebtPositionApi;
 import it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionDTO;
 import it.gov.pagopa.pu.send.connector.debtpositions.config.DebtPositionApisHolder;
-import it.gov.pagopa.pu.send.util.Constants;
+import it.gov.pagopa.pu.send.utils.Constants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

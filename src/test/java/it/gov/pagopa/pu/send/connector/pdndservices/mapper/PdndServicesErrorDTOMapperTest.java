@@ -3,7 +3,7 @@ package it.gov.pagopa.pu.send.connector.pdndservices.mapper;
 import it.gov.pagopa.pu.pdndservices.dto.generated.PdndServicesErrorDTO;
 import it.gov.pagopa.pu.send.config.rest.PuErrorDTO;
 import it.gov.pagopa.pu.send.dto.generated.ErrorFieldDTO;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

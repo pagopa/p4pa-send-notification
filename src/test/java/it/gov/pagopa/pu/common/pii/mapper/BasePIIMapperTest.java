@@ -4,7 +4,7 @@ import it.gov.pagopa.pu.common.pii.citizen.service.PersonalDataService;
 import it.gov.pagopa.pu.common.pii.dto.FullPIIDTO;
 import it.gov.pagopa.pu.common.pii.dto.NoPIIDTO;
 import it.gov.pagopa.pu.common.pii.dto.PIIDTO;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,6 +1,6 @@
 package it.gov.pagopa.pu.send.config;
 
-import it.gov.pagopa.pu.send.util.Constants;
+import it.gov.pagopa.pu.send.utils.Constants;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Arrays;

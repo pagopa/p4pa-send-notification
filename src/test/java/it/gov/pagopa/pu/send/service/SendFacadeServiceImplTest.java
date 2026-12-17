@@ -51,7 +51,7 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.*;
 
-import static it.gov.pagopa.pu.send.util.Constants.LEGAL_FACT_ID_PREFIX;
+import static it.gov.pagopa.pu.send.utils.Constants.LEGAL_FACT_ID_PREFIX;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
