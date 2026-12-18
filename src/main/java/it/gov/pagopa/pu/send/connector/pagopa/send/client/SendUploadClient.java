@@ -1,12 +1,10 @@
 package it.gov.pagopa.pu.send.connector.pagopa.send.client;
 
-import it.gov.pagopa.pu.send.config.rest.RestTemplateConfig;
 import it.gov.pagopa.pu.send.connector.pagopa.send.config.PagopaSendApiClientConfig;
 import it.gov.pagopa.pu.send.dto.DocumentDTO;
 import it.gov.pagopa.pu.send.exception.UploadFileException;
 import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -21,7 +19,7 @@ public class SendUploadClient {
   private final RestTemplate restTemplate;
 
   public SendUploadClient(
-    RestTemplateBuilder restTemplateBuilder,
+    RestClient.Builder restClientBuilder,
     PagopaSendApiClientConfig clientConfig
   ){
     this.restTemplate = restTemplateBuilder.build();

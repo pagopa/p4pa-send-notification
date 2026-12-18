@@ -288,7 +288,7 @@ tasks.register<GenerateTask>("openApiGenerateSendClient") {
       "serializableModel" to "true"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }
@@ -323,7 +323,7 @@ tasks.register<GenerateTask>("openApiGenerateORGANIZATION") {
       "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }
@@ -369,7 +369,7 @@ tasks.register<GenerateTask>("openApiGenerateWORKFLOWHUB") {
       "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }
@@ -405,7 +405,7 @@ tasks.register<GenerateTask>("openApiGenerateDEBTPOSITIONS") {
       "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }
@@ -441,7 +441,7 @@ tasks.register<GenerateTask>("openApiGeneratePDND") {
       "additionalModelTypeAnnotations" to "@lombok.SuperBuilder(toBuilder = true)"
     )
   )
-  library.set("resttemplate")
+  library.set("restclient")
 
   workerIsolation.set("process")
 }

@@ -4,13 +4,11 @@ package it.gov.pagopa.pu.send.connector.debtpositions.config;
 import it.gov.pagopa.pu.debtpositions.client.generated.DebtPositionApi;
 import it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionErrorDTO;
 import it.gov.pagopa.pu.debtpositions.generated.ApiClient;
-import it.gov.pagopa.pu.debtpositions.generated.BaseApi;
 import it.gov.pagopa.pu.send.config.rest.HttpClientErrorJsonBodyHandler;
 import it.gov.pagopa.pu.send.connector.debtpositions.mapper.DebtPositionErrorDTOMapper;
 import jakarta.annotation.PreDestroy;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 @Service
@@ -22,7 +20,7 @@ public class DebtPositionApisHolder {
 
   public DebtPositionApisHolder(
     DebtPositionApiClientConfig clientConfig,
-    RestTemplateBuilder restTemplateBuilder,
+    RestClient.Builder restClientBuilder,
     JsonMapper jsonMapper
   ) {
     RestTemplate restTemplate = restTemplateBuilder.build();
@@ -53,7 +51,7 @@ public class DebtPositionApisHolder {
     return apiClient;
   }
 
-  private <T extends BaseApi> T getApi(String accessToken, T api) {
+  private <T> T getApi(String accessToken, T api) {
     bearerTokenHolder.set(accessToken);
     return api;
   }

@@ -6,9 +6,8 @@ import it.gov.pagopa.send.client.generated.*;
 import it.gov.pagopa.send.dto.generated.ProblemDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Map;
@@ -31,7 +30,7 @@ public class PagopaSendApisHolder {
 
   public PagopaSendApisHolder(
     PagopaSendApiClientConfig clientConfig,
-    RestTemplateBuilder restTemplateBuilder,
+    RestClient.Builder restClientBuilder,
     JsonMapper jsonMapper
   ){
     this.restTemplate = restTemplateBuilder.build();

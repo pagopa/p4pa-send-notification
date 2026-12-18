@@ -2,16 +2,10 @@ package it.gov.pagopa.pu.send.connector.workflow.config;
 
 import it.gov.pagopa.pu.send.config.json.JsonConfig;
 import it.gov.pagopa.pu.send.connector.BaseApiHolderTest;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.web.util.DefaultUriBuilderFactory;
 
 import static org.mockito.Mockito.when;
 
@@ -32,9 +26,9 @@ class WorkflowApisHolderTest extends BaseApiHolderTest {
           .baseUrl("http://example.com")
           .maxAttempts(3)
           .build();
-        apisHolder = new WorkflowApisHolder(apiClientConfig, restTemplateBuilderMock, new JsonConfig().objectMapperJackson3());
+        apisHolder = new WorkflowApisHolder(apiClientConfig, restClientBuilder, new JsonConfig().objectMapperJackson3());
 
-      verifyHttpClientErrorJsonBodyHandlerConfiguration(apisHolder.getSendNotificationApi(null));
+      verifyApplicationNameConfiguration(apisHolder.getSendNotificationApi(null));
     }
 
     @AfterEach
@@ -49,8 +43,14 @@ class WorkflowApisHolderTest extends BaseApiHolderTest {
   void testRetryConfiguration() {
     assertRetry(apiClientConfig,
       accessToken -> apisHolder.getSendNotificationApi(accessToken)
-        .sendNotificationProcess("sendNotificationId"),
-      new ParameterizedTypeReference<>() {}
+        .sendNotificationProcess("sendNotificationId")
+    );
+  }
+
+  @Test
+  void testClientErrorHandling() {
+    assertClientErrorTranscodedWithoutRetry(accessToken -> apisHolder.getSendNotificationApi(accessToken)
+        .sendNotificationProcess("sendNotificationId")
     );
   }
 

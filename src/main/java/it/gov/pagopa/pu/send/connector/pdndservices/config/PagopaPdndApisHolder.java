@@ -3,14 +3,12 @@ package it.gov.pagopa.pu.send.connector.pdndservices.config;
 import it.gov.pagopa.pu.pdndservices.client.generated.P4paPdndApi;
 import it.gov.pagopa.pu.pdndservices.dto.generated.PdndServicesErrorDTO;
 import it.gov.pagopa.pu.pdndservices.generated.ApiClient;
-import it.gov.pagopa.pu.pdndservices.generated.BaseApi;
 import it.gov.pagopa.pu.send.config.rest.HttpClientErrorJsonBodyHandler;
 import it.gov.pagopa.pu.send.connector.pdndservices.mapper.PdndServicesErrorDTOMapper;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 @Service
@@ -22,7 +20,7 @@ public class PagopaPdndApisHolder {
 
   public PagopaPdndApisHolder(
     PagopaPdndApiClientConfig clientConfig,
-    RestTemplateBuilder restTemplateBuilder,
+    RestClient.Builder restClientBuilder,
     JsonMapper jsonMapper
   ) {
     RestTemplate restTemplate = restTemplateBuilder.build();
@@ -53,7 +51,7 @@ public class PagopaPdndApisHolder {
     return apiClient;
   }
 
-  private <T extends BaseApi> T getApi(String accessToken, T api) {
+  private <T> T getApi(String accessToken, T api) {
     tokenHolder.set(accessToken);
     return api;
   }
