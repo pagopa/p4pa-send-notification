@@ -6,7 +6,7 @@ import it.gov.pagopa.pu.common.pii.citizen.repository.PersonalDataRepository;
 import it.gov.pagopa.pu.send.config.CacheConfig;
 import it.gov.pagopa.pu.send.dto.pii.SendNotificationPIIDTO;
 import it.gov.pagopa.pu.send.exception.common.NotFoundException;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;

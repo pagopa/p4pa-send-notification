@@ -2,15 +2,13 @@ package it.gov.pagopa.pu.send.connector.debtpositions.client;
 
 import it.gov.pagopa.pu.debtpositions.dto.generated.DebtPositionDTO;
 import it.gov.pagopa.pu.send.connector.debtpositions.config.DebtPositionApisHolder;
-import it.gov.pagopa.pu.send.util.Constants;
-import lombok.extern.slf4j.Slf4j;
+import it.gov.pagopa.pu.send.utils.Constants;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Objects;
 
-@Slf4j
 @Service
 public class DebtPositionApiClient {
 

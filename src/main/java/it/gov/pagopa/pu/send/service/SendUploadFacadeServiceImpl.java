@@ -3,7 +3,7 @@ package it.gov.pagopa.pu.send.service;
 import it.gov.pagopa.pu.send.connector.pagopa.send.client.SendUploadClient;
 import it.gov.pagopa.pu.send.dto.DocumentDTO;
 import it.gov.pagopa.pu.send.exception.UploadFileException;
-import it.gov.pagopa.pu.send.util.ErrorCodeConstants;
+import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
 import org.springframework.stereotype.Service;
 
 import java.io.FileNotFoundException;

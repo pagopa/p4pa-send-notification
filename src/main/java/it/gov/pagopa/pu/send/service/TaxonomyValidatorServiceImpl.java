@@ -5,11 +5,9 @@ import it.gov.pagopa.pu.send.exception.InvalidTaxonomyException;
 import it.gov.pagopa.pu.send.exception.common.NotFoundException;
 import it.gov.pagopa.pu.send.model.SendTaxonomy;
 import it.gov.pagopa.pu.send.repository.SendTaxonomyRepository;
-import it.gov.pagopa.pu.send.util.ErrorCodeConstants;
-import lombok.extern.slf4j.Slf4j;
+import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
 import org.springframework.stereotype.Service;
 
-@Slf4j
 @Service
 public class TaxonomyValidatorServiceImpl implements TaxonomyValidatorService {
   private final SendTaxonomyRepository sendTaxonomyRepository;

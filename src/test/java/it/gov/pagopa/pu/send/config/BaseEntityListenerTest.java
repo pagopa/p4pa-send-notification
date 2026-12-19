@@ -1,8 +1,8 @@
 package it.gov.pagopa.pu.send.config;
 
 import it.gov.pagopa.pu.send.model.BaseEntity;
-import it.gov.pagopa.pu.send.util.SecurityUtilsTest;
-import it.gov.pagopa.pu.send.util.UtilitiesTest;
+import it.gov.pagopa.pu.send.utils.SecurityUtilsTest;
+import it.gov.pagopa.pu.send.utils.UtilitiesTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;

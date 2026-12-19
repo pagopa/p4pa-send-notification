@@ -25,13 +25,12 @@ import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
 import it.gov.pagopa.pu.send.repository.CampaignRepository;
 import it.gov.pagopa.pu.send.repository.SendNotificationNoPIIRepository;
 import it.gov.pagopa.pu.send.repository.SendNotificationPIIRepository;
-import it.gov.pagopa.pu.send.util.AESUtils;
-import it.gov.pagopa.pu.send.util.ErrorCodeConstants;
-import it.gov.pagopa.pu.send.util.FileUtils;
-import it.gov.pagopa.pu.send.util.NotificationUtils;
+import it.gov.pagopa.pu.send.utils.AESUtils;
+import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
+import it.gov.pagopa.pu.send.utils.FileUtils;
+import it.gov.pagopa.pu.send.utils.NotificationUtils;
 import it.gov.pagopa.pu.workflowhub.dto.generated.WorkflowCreatedDTO;
 import it.gov.pagopa.send.dto.generated.LegalFactCategoryDTO;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -50,9 +49,8 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static it.gov.pagopa.pu.send.util.Constants.ZONEID;
+import static it.gov.pagopa.pu.send.utils.Constants.ZONEID;
 
-@Slf4j
 @Service
 public class SendNotificationServiceImpl implements SendNotificationService {
 

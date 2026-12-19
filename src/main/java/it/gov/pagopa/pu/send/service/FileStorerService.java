@@ -2,9 +2,9 @@ package it.gov.pagopa.pu.send.service;
 
 import it.gov.pagopa.pu.send.exception.DeleteFileException;
 import it.gov.pagopa.pu.send.exception.UploadFileException;
-import it.gov.pagopa.pu.send.util.AESUtils;
-import it.gov.pagopa.pu.send.util.ErrorCodeConstants;
-import it.gov.pagopa.pu.send.util.FileUtils;
+import it.gov.pagopa.pu.send.utils.AESUtils;
+import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
+import it.gov.pagopa.pu.send.utils.FileUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;

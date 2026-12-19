@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
-import static it.gov.pagopa.pu.send.util.Constants.LEGAL_FACT_ID_PREFIX;
+import static it.gov.pagopa.pu.send.utils.Constants.LEGAL_FACT_ID_PREFIX;
 
 @Service
 public class SendLegalFactMapper {

@@ -16,7 +16,7 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static it.gov.pagopa.pu.send.util.Constants.ZONEID;
+import static it.gov.pagopa.pu.send.utils.Constants.ZONEID;
 
 @Service
 @Slf4j

@@ -2,7 +2,7 @@ package it.gov.pagopa.pu.send.controller;
 
 import it.gov.pagopa.pu.send.dto.generated.SendStreamDTO;
 import it.gov.pagopa.pu.send.service.SendFacadeService;
-import it.gov.pagopa.pu.send.util.SecurityUtilsTest;
+import it.gov.pagopa.pu.send.utils.SecurityUtilsTest;
 import it.gov.pagopa.send.dto.generated.ProgressResponseElementV28DTO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;

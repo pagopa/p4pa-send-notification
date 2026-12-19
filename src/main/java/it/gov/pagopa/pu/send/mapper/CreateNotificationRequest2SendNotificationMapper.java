@@ -19,8 +19,8 @@ import it.gov.pagopa.pu.send.enums.FileStatus;
 import it.gov.pagopa.pu.send.enums.NotificationStatus;
 import it.gov.pagopa.pu.send.exception.UnknownDebtPositionException;
 import it.gov.pagopa.pu.send.exception.common.NotFoundException;
-import it.gov.pagopa.pu.send.util.DebtPositionUtils;
-import it.gov.pagopa.pu.send.util.ErrorCodeConstants;
+import it.gov.pagopa.pu.send.utils.DebtPositionUtils;
+import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
 import it.gov.pagopa.send.dto.generated.SentNotificationV25DTO;
 import org.springframework.stereotype.Service;
 

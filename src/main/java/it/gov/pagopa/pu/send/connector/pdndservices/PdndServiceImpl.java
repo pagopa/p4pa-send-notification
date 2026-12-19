@@ -4,8 +4,8 @@ import it.gov.pagopa.pu.organization.dto.generated.Organization;
 import it.gov.pagopa.pu.pdndservices.dto.generated.PdndAuthData;
 import it.gov.pagopa.pu.send.connector.organization.service.OrganizationService;
 import it.gov.pagopa.pu.send.exception.common.NotFoundException;
-import it.gov.pagopa.pu.send.util.Constants;
-import it.gov.pagopa.pu.send.util.ErrorCodeConstants;
+import it.gov.pagopa.pu.send.utils.Constants;
+import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;

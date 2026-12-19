@@ -4,7 +4,7 @@ import it.gov.pagopa.pu.send.dto.generated.PagedSendNotificationAndCampaignViewD
 import it.gov.pagopa.pu.send.dto.generated.SendNotificationAndCampaignViewDTO;
 import it.gov.pagopa.pu.send.model.Campaign;
 import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;

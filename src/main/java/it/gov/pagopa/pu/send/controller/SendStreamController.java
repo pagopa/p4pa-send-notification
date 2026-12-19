@@ -3,7 +3,7 @@ package it.gov.pagopa.pu.send.controller;
 import it.gov.pagopa.pu.send.controller.generated.StreamsApi;
 import it.gov.pagopa.pu.send.dto.generated.SendStreamDTO;
 import it.gov.pagopa.pu.send.service.SendFacadeService;
-import it.gov.pagopa.pu.send.util.SecurityUtils;
+import it.gov.pagopa.pu.send.utils.SecurityUtils;
 import it.gov.pagopa.send.dto.generated.ProgressResponseElementV28DTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;

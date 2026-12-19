@@ -5,7 +5,7 @@ import it.gov.pagopa.pu.send.dto.generated.LegalFactListElementDTO;
 import it.gov.pagopa.pu.send.dto.generated.SendNotificationDTO;
 import it.gov.pagopa.pu.send.dto.generated.StreamEventSummaryDTO;
 import it.gov.pagopa.pu.send.service.SendFacadeService;
-import it.gov.pagopa.pu.send.util.SecurityUtilsTest;
+import it.gov.pagopa.pu.send.utils.SecurityUtilsTest;
 import it.gov.pagopa.send.dto.generated.LegalFactCategoryDTO;
 import it.gov.pagopa.send.dto.generated.NotificationPriceResponseV23DTO;
 import it.gov.pagopa.send.dto.generated.NotificationStatusV26DTO;
