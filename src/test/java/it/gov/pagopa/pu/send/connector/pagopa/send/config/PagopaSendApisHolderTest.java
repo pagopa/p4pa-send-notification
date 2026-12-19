@@ -10,12 +10,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.UUID;
 
-import static org.mockito.Mockito.when;
-
 @ExtendWith(MockitoExtension.class)
 class PagopaSendApisHolderTest extends BaseApiHolderTest {
-  @Mock
-  private RestTemplateBuilder restTemplateBuilderMock;
 
   private PagopaSendApisHolder apisHolder;
   private PagopaSendApiClientConfig apiClientConfig;

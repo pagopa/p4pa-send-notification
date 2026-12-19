@@ -23,12 +23,13 @@ public class DebtPositionApisHolder {
     RestClient.Builder restClientBuilder,
     JsonMapper jsonMapper
   ) {
-    RestTemplate restTemplate = restTemplateBuilder.build();
-    ApiClient apiClient = buildApiClient(restTemplate, clientConfig);
-
-    restTemplate.setErrorHandler(new HttpClientErrorJsonBodyHandler<>(jsonMapper, "DEBT-POSITIONS", clientConfig.isPrintBodyWhenError(),
+    RestClient restClient = clientConfig.buildRestClient(restClientBuilder, new HttpClientErrorJsonBodyHandler<>(jsonMapper, "DEBT-POSITIONS",
       DebtPositionErrorDTO.class, DebtPositionErrorDTOMapper::map)
     );
+
+    ApiClient apiClient = new ApiClient(restClient);
+    apiClient.setBasePath(clientConfig.getBaseUrl());
+    apiClient.setBearerToken(bearerTokenHolder::get);
 
     this.debtPositionApi = new DebtPositionApi(apiClient);
   }
@@ -40,15 +41,6 @@ public class DebtPositionApisHolder {
 
   public DebtPositionApi getDebtPositionApi(String accessToken) {
     return getApi(accessToken, debtPositionApi);
-  }
-
-  private ApiClient buildApiClient(RestTemplate restTemplate, DebtPositionApiClientConfig clientConfig) {
-    ApiClient apiClient = new ApiClient(restTemplate);
-    apiClient.setBasePath(clientConfig.getBaseUrl());
-    apiClient.setBearerToken(bearerTokenHolder::get);
-    apiClient.setMaxAttemptsForRetry(Math.max(1, clientConfig.getMaxAttempts()));
-    apiClient.setWaitTimeMillis(clientConfig.getWaitTimeMillis());
-    return apiClient;
   }
 
   private <T> T getApi(String accessToken, T api) {

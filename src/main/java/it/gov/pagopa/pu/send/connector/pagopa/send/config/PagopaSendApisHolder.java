@@ -1,10 +1,9 @@
 package it.gov.pagopa.pu.send.connector.pagopa.send.config;
 
 import it.gov.pagopa.pu.send.config.rest.HttpClientErrorJsonBodyHandler;
-import it.gov.pagopa.send.generated.ApiClient;
 import it.gov.pagopa.send.client.generated.*;
 import it.gov.pagopa.send.dto.generated.ProblemDTO;
-import lombok.extern.slf4j.Slf4j;
+import it.gov.pagopa.send.generated.ApiClient;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -15,10 +14,9 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
-@Slf4j
 public class PagopaSendApisHolder {
 
-  private final RestTemplate restTemplate;
+  private final RestClient restClient;
   private final PagopaSendApiClientConfig clientConfig;
 
   private final Map<String, NewNotificationApi> newNotificationApiMap = new ConcurrentHashMap<>();
@@ -33,10 +31,8 @@ public class PagopaSendApisHolder {
     RestClient.Builder restClientBuilder,
     JsonMapper jsonMapper
   ){
-    this.restTemplate = restTemplateBuilder.build();
     this.clientConfig = clientConfig;
-
-    restTemplate.setErrorHandler(new HttpClientErrorJsonBodyHandler<>(jsonMapper, "SEND", clientConfig.isPrintBodyWhenError(),
+    this.restClient = clientConfig.buildRestClient(restClientBuilder, new HttpClientErrorJsonBodyHandler<>(jsonMapper, "SEND",
       ProblemDTO.class, ProblemDTO::getTitle, ProblemDTO::getDetail)
     );
   }
@@ -78,14 +74,12 @@ public class PagopaSendApisHolder {
   }
 
   private ApiClient buildApiClient(String apiKey, String pdndAccessToken) {
-    ApiClient apiClient = new ApiClient(restTemplate);
+    ApiClient apiClient = new ApiClient(restClient);
     apiClient.setBasePath(clientConfig.getBaseUrl());
     apiClient.setApiKey(apiKey);
     if (StringUtils.isNotEmpty(pdndAccessToken)) {
       apiClient.setBearerToken(pdndAccessToken);
     }
-    apiClient.setMaxAttemptsForRetry(Math.max(1, clientConfig.getMaxAttempts()));
-    apiClient.setWaitTimeMillis(clientConfig.getWaitTimeMillis());
     return apiClient;
   }
 }

@@ -6,13 +6,11 @@ import it.gov.pagopa.pu.pdndservices.generated.ApiClient;
 import it.gov.pagopa.pu.send.config.rest.HttpClientErrorJsonBodyHandler;
 import it.gov.pagopa.pu.send.connector.pdndservices.mapper.PdndServicesErrorDTOMapper;
 import jakarta.annotation.PreDestroy;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 @Service
-@Slf4j
 public class PagopaPdndApisHolder {
 
   private final P4paPdndApi pdndApi;
@@ -23,12 +21,13 @@ public class PagopaPdndApisHolder {
     RestClient.Builder restClientBuilder,
     JsonMapper jsonMapper
   ) {
-    RestTemplate restTemplate = restTemplateBuilder.build();
-    ApiClient apiClient = buildApiClient(restTemplate, clientConfig);
-
-    restTemplate.setErrorHandler(new HttpClientErrorJsonBodyHandler<>(jsonMapper, "PDND-SERVICES", clientConfig.isPrintBodyWhenError(),
+    RestClient restClient = clientConfig.buildRestClient(restClientBuilder, new HttpClientErrorJsonBodyHandler<>(jsonMapper, "PDND-SERVICES",
       PdndServicesErrorDTO.class, PdndServicesErrorDTOMapper::map)
     );
+
+    ApiClient apiClient = new ApiClient(restClient);
+    apiClient.setBasePath(clientConfig.getBaseUrl());
+    apiClient.setBearerToken(tokenHolder::get);
 
     this.pdndApi = new P4paPdndApi(apiClient);
   }
@@ -39,16 +38,6 @@ public class PagopaPdndApisHolder {
 
   public P4paPdndApi getP4paPdndApiByApiKey(String accessToken) {
     return getApi(accessToken, pdndApi);
-  }
-
-
-  private ApiClient buildApiClient(RestTemplate restTemplate, PagopaPdndApiClientConfig clientConfig) {
-    ApiClient apiClient = new ApiClient(restTemplate);
-    apiClient.setBasePath(clientConfig.getBaseUrl());
-    apiClient.setBearerToken(tokenHolder::get);
-    apiClient.setMaxAttemptsForRetry(Math.max(1, clientConfig.getMaxAttempts()));
-    apiClient.setWaitTimeMillis(clientConfig.getWaitTimeMillis());
-    return apiClient;
   }
 
   private <T> T getApi(String accessToken, T api) {

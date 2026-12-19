@@ -27,12 +27,13 @@ public class OrganizationApisHolder {
     RestClient.Builder restClientBuilder,
     JsonMapper jsonMapper
   ) {
-    RestTemplate restTemplate = restTemplateBuilder.build();
-    ApiClient apiClient = buildApiClient(restTemplate, clientConfig);
-
-    restTemplate.setErrorHandler(new HttpClientErrorJsonBodyHandler<>(jsonMapper, "ORGANIZATION", clientConfig.isPrintBodyWhenError(),
+    RestClient restClient = clientConfig.buildRestClient(restClientBuilder, new HttpClientErrorJsonBodyHandler<>(jsonMapper, "ORGANIZATION",
       OrganizationErrorDTO.class, OrganizationErrorDTOMapper::map)
     );
+
+    ApiClient apiClient = new ApiClient(restClient);
+    apiClient.setBasePath(clientConfig.getBaseUrl());
+    apiClient.setBearerToken(bearerTokenHolder::get);
 
     this.organizationApi = new OrganizationApi(apiClient);
     this.organizationEntityControllerApi = new OrganizationEntityControllerApi(apiClient);
@@ -69,15 +70,6 @@ public class OrganizationApisHolder {
 
   public OrgSubUnitEntityControllerApi getOrgSubUnitEntityControllerApi(String accessToken) {
     return getApi(accessToken, orgSubUnitEntityControllerApi);
-  }
-
-  private ApiClient buildApiClient(RestTemplate restTemplate, OrganizationApiClientConfig clientConfig) {
-    ApiClient apiClient = new ApiClient(restTemplate);
-    apiClient.setBasePath(clientConfig.getBaseUrl());
-    apiClient.setBearerToken(bearerTokenHolder::get);
-    apiClient.setMaxAttemptsForRetry(Math.max(1, clientConfig.getMaxAttempts()));
-    apiClient.setWaitTimeMillis(clientConfig.getWaitTimeMillis());
-    return apiClient;
   }
 
   private <T> T getApi(String accessToken, T api) {
