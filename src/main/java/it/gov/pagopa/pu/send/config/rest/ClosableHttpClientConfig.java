@@ -14,7 +14,7 @@ public class ClosableHttpClientConfig {
   public CloseableHttpClient closeableHttpClient(HttpClientConfig defaultHttpClientConfig) {
     var connectionManager = HttpUtils.getPooledConnectionManagerBuilder(
       defaultHttpClientConfig,
-      DefaultClientTlsStrategy.createSystemDefault()
+      DefaultClientTlsStrategy.createDefault()
     ).build();
 
     return HttpClients.custom()
