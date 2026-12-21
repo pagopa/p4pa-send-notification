@@ -21,14 +21,13 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.HttpServerErrorException;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class SendControllerTest {
@@ -173,7 +172,7 @@ class SendControllerTest {
   }
 
   @Test
-  void givenValidRequestWhenUploadLegalFactThenOk() throws IOException {
+  void givenValidRequestWhenUploadLegalFactThenOk() {
     //Given
     String notificationRequestId = "notificationRequestId";
     String fileName = "test.txt";
@@ -193,39 +192,6 @@ class SendControllerTest {
     //Then
     Assertions.assertNotNull(response);
     Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-  }
-
-  @Test
-  void givenIOExceptionIsThrownWhenUploadLegalFactThenThrowHttpServerErrorException() throws IOException {
-    //Given
-    String notificationRequestId = "notificationRequestId";
-    String fileName = "test.txt";
-
-    doThrow(new IOException("IO error message"))
-      .when(sendFacadeServiceMock)
-      .downloadAndArchiveSendLegalFact(
-        notificationRequestId,
-        LegalFactCategoryDTO.SENDER_ACK,
-        fileName,
-        accessToken
-      );
-
-    // When
-    HttpServerErrorException httpServerErrorException = Assertions.assertThrows(
-      HttpServerErrorException.class,
-      () -> sendController.downloadAndArchiveSendLegalFact(
-        notificationRequestId,
-        LegalFactCategoryDTO.SENDER_ACK,
-        fileName
-      )
-    );
-
-    //Then
-    Assertions.assertNotNull(httpServerErrorException);
-    Assertions.assertEquals(
-      "500 IO error message",
-      httpServerErrorException.getMessage()
-    );
   }
 
   @Test

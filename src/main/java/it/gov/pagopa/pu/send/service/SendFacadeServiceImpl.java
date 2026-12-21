@@ -22,24 +22,20 @@ import it.gov.pagopa.pu.send.model.SendStream;
 import it.gov.pagopa.pu.send.repository.SendNotificationNoPIIRepository;
 import it.gov.pagopa.pu.send.repository.SendStreamRepository;
 import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
-import it.gov.pagopa.pu.send.utils.HttpUtils;
 import it.gov.pagopa.pu.send.utils.NotificationUtils;
 import it.gov.pagopa.send.dto.generated.*;
 import it.gov.pagopa.send.dto.generated.StreamCreationRequestV28DTO.EventTypeEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.net.URI;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -59,8 +55,6 @@ public class SendFacadeServiceImpl implements SendFacadeService {
   private final SendNotificationService sendNotificationService;
   private final SendNotificationStreamEventService sendNotificationStreamEventService;
 
-  private final CloseableHttpClient httpClient;
-
   public SendFacadeServiceImpl(
     SendNotificationNoPIIRepository sendNotificationNoPIIRepository,
     SendStreamRepository sendStreamRepository,
@@ -73,8 +67,7 @@ public class SendFacadeServiceImpl implements SendFacadeService {
     SendStreamService sendStreamService,
     WorkflowService workflowService,
     SendNotificationService sendNotificationService,
-    SendNotificationStreamEventService sendNotificationStreamEventService,
-    CloseableHttpClient httpClient
+    SendNotificationStreamEventService sendNotificationStreamEventService
   ) {
     this.sendNotificationNoPIIRepository = sendNotificationNoPIIRepository;
     this.sendStreamRepository = sendStreamRepository;
@@ -88,7 +81,6 @@ public class SendFacadeServiceImpl implements SendFacadeService {
     this.workflowService = workflowService;
     this.sendNotificationService = sendNotificationService;
     this.sendNotificationStreamEventService = sendNotificationStreamEventService;
-    this.httpClient = httpClient;
   }
 
   @Transactional
@@ -198,7 +190,8 @@ public class SendFacadeServiceImpl implements SendFacadeService {
 
     if (notificationStatus != null && notificationStatus.getErrors() != null && !notificationStatus.getErrors().isEmpty()) {
       sendNotificationDTO.setErrors(notificationStatus.getErrors().stream()
-        .map(NotificationRequestRefusedProblemErrorDTO::getDetail).toList());
+        .map(NotificationRequestRefusedProblemErrorDTO::getDetail)
+        .filter(Objects::nonNull).toList());
       sendNotificationNoPIIRepository.updateNotificationStatusById(sendNotificationId, NotificationStatus.REFUSED, notificationStatus.getErrors());
       sendNotificationDTO.setStatus(NotificationStatus.REFUSED);
     }
@@ -213,10 +206,12 @@ public class SendFacadeServiceImpl implements SendFacadeService {
     Payment payment = notification.getRecipients().stream()
       .flatMap(recipient -> recipient.getPuPayments().stream())
       .map(PuPayment::getPayment)
+      .filter(pagoPa -> pagoPa.getPagoPa() != null)
       .filter(pagoPa -> nav.equals(pagoPa.getPagoPa().getNoticeCode()))
       .findFirst()
       .orElseThrow(() -> new NotFoundException(ErrorCodeConstants.ERROR_CODE_NOTIFICATION_NOT_FOUND, "Notification not found with nav: " + nav));
 
+    Objects.requireNonNull(payment.getPagoPa()); // Cannot be null because of the filter above, but this is to satisfy the static code analysis
     return sendService.retrieveNotificationPrice(payment.getPagoPa().getCreditorTaxId(),
       payment.getPagoPa().getNoticeCode(), notification.getOrganizationId(), notification.getOrgSubUnitCode(), accessToken);
   }
@@ -324,27 +319,11 @@ public class SendFacadeServiceImpl implements SendFacadeService {
   }
 
   @Override
-  public void downloadAndArchiveSendLegalFact(String notificationRequestId, LegalFactCategoryDTO category, String legalFactId, String accessToken) throws IOException {
+  public void downloadAndArchiveSendLegalFact(String notificationRequestId, LegalFactCategoryDTO category, String legalFactId, String accessToken) {
     SendNotificationNoPII notification = sendNotificationService.findSendNotificationByNotificationRequestId(notificationRequestId);
-    String sendNotificationId = notification.getSendNotificationId();
     String polishedLegalFactId = sendLegalFactMapper.polishLegalFactIdKey(legalFactId);
-    LegalFactDownloadMetadataDTO legalFactDownloadMetadataDTO =
-      this.retrieveLegalFactDownloadMetadata(
-        notification,
-        polishedLegalFactId,
-        accessToken
-      );
-    if(legalFactDownloadMetadataDTO == null || legalFactDownloadMetadataDTO.getUrl() == null) {
-      String formattedErrorMessage = "Error in fetching SEND LegalFact pre-signed URL for sendNotificationDTO %s, category %s, legalFactId %s"
-        .formatted(sendNotificationId, category.getValue(), polishedLegalFactId);
-      throw new NotFoundException(ErrorCodeConstants.ERROR_CODE_LEGAL_FACT_URL_NOT_FOUND, formattedErrorMessage);
-    }
-    String preSignedUrl = legalFactDownloadMetadataDTO.getUrl();
 
-    byte[] bytes = HttpUtils.downloadFromPreSignedUrl(URI.create(preSignedUrl), httpClient);
-    try(ByteArrayInputStream inputStream = new ByteArrayInputStream(bytes)) {
-      sendNotificationService.downloadSendLegalFact(sendNotificationId, category, polishedLegalFactId, inputStream);
-    }
+    sendNotificationService.downloadSendLegalFact(notification, category, polishedLegalFactId, accessToken);
   }
 
   @Override

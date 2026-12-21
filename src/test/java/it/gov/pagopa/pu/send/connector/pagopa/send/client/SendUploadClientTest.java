@@ -3,6 +3,7 @@ package it.gov.pagopa.pu.send.connector.pagopa.send.client;
 import it.gov.pagopa.pu.send.connector.pagopa.send.config.PagopaSendApiClientConfig;
 import it.gov.pagopa.pu.send.dto.DocumentDTO;
 import it.gov.pagopa.pu.send.exception.UploadFileException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +42,12 @@ class SendUploadClientTest {
         .builder()
         .printBodyWhenError(true)
         .build());
+  }
+
+  @AfterEach
+  void clear() {
+    server.verify();
+    server.reset();
   }
 
   @Test

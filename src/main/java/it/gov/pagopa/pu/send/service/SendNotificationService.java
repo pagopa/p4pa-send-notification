@@ -8,7 +8,6 @@ import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
 import it.gov.pagopa.send.dto.generated.LegalFactCategoryDTO;
 import org.springframework.data.domain.Pageable;
 
-import java.io.InputStream;
 import java.util.List;
 
 public interface SendNotificationService {
@@ -21,7 +20,7 @@ public interface SendNotificationService {
   SendNotificationNoPII findSendNotificationByNotificationRequestId(String notificationRequestId);
   SendNotificationDTO findSendNotificationByOrgIdAndNav(Long organizationId, String nav);
   UpdateResult updateNotificationStatus(String notificationRequestId, NotificationStatus newStatus);
-  void downloadSendLegalFact(String sendNotificationId, LegalFactCategoryDTO category, String fileName, InputStream inputStream);
+  void downloadSendLegalFact(SendNotificationNoPII sendNotification, LegalFactCategoryDTO category, String fileName, String accessToken);
   List<LegalFactDTO> getLegalFacts(String sendNotificationId);
   SendNotificationNoPII findSendNotification(String sendNotificationId);
   PagedSendNotificationAndCampaignViewDTO getSendNotifications(SendNotificationRowFiltersDTO filters, String fiscalCode, Pageable pageable);

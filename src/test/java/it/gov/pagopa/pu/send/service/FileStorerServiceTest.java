@@ -24,8 +24,7 @@ import java.nio.file.Path;
 import static it.gov.pagopa.pu.send.service.SendNotificationServiceImpl.concatenatePaths;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 
 @ExtendWith(MockitoExtension.class)
 class FileStorerServiceTest {
@@ -103,14 +102,14 @@ class FileStorerServiceTest {
   @ParameterizedTest
   @ValueSource(strings = {"","../test.txt"})
   void givenInvalidFilenameWhenSaveToSharedFolderThenUploadFileException(String fileName) {
-    InputStream inputStream = Mockito.mock(InputStream.class);
+    byte[] fileContent = new byte[0];
     Assertions.assertThrows(UploadFileException.class, () ->
-    fileStorerService.saveToSharedFolder(0L, "ID", inputStream, fileName));
+    fileStorerService.saveToSharedFolder(0L, "ID", fileContent, fileName));
   }
 
   @Test
   void givenErrorWhenSaveToSharedFolderThenFileUploadException() {
-    InputStream inputStream = Mockito.mock(InputStream.class);
+    byte[] fileContent = new byte[0];
     String fileName = "legalFactFile";
     long organizationId = 0L;
 
@@ -119,7 +118,7 @@ class FileStorerServiceTest {
         .thenThrow(new RuntimeException());
 
       Assertions.assertThrows(UploadFileException.class, () ->
-        fileStorerService.saveToSharedFolder(organizationId, "ID", inputStream, fileName));
+        fileStorerService.saveToSharedFolder(organizationId, "ID", fileContent, fileName));
     }
   }
 
@@ -128,7 +127,7 @@ class FileStorerServiceTest {
     String sendNotificationId = "ID";
     long organizationId = 0L;
 
-    InputStream inputStream = Mockito.mock(InputStream.class);
+    byte[] fileContent = new byte[0];
     String fileName = "legalFactFile";
 
     try (MockedStatic<AESUtils> aesUtilsMockedStatic = Mockito.mockStatic(AESUtils.class)) {
@@ -136,13 +135,19 @@ class FileStorerServiceTest {
       Path relativeSendPath =  fileStorerService.buildRelativeSendPath(organizationId, sendNotificationId);
       Path absolutePath = concatenatePaths(relativeSendPath.toString(), fileName);
 
-      String result = fileStorerService.saveToSharedFolder(organizationId, sendNotificationId, inputStream, fileName);
+      String result = fileStorerService.saveToSharedFolder(organizationId, sendNotificationId, fileContent, fileName);
 
       Assertions.assertEquals(fileName, result);
-      aesUtilsMockedStatic.verify(() -> AESUtils.encryptAndSave(FILE_ENCRYPT_PASSWORD,
-        inputStream,
-        absolutePath.getParent(),
-        absolutePath.getFileName().toString()));
+      aesUtilsMockedStatic.verify(() -> AESUtils.encryptAndSave(eq(FILE_ENCRYPT_PASSWORD),
+        argThat(is -> {
+          try {
+            return new String(is.readAllBytes()).equals(new String(fileContent));
+          } catch (IOException e) {
+            return false;
+          }
+        }),
+        eq(absolutePath.getParent()),
+        eq(absolutePath.getFileName().toString())));
     }
   }
 

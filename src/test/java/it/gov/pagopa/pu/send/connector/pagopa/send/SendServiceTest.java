@@ -3,6 +3,7 @@ package it.gov.pagopa.pu.send.connector.pagopa.send;
 import it.gov.pagopa.pu.organization.dto.generated.OrganizationApiKeys;
 import it.gov.pagopa.pu.send.connector.organization.service.OrganizationService;
 import it.gov.pagopa.pu.send.connector.pagopa.send.client.SendClient;
+import it.gov.pagopa.pu.send.connector.pagopa.send.client.SendLegalFactDownloadClient;
 import it.gov.pagopa.pu.send.connector.pdndservices.PdndService;
 import it.gov.pagopa.pu.send.exception.common.NotFoundException;
 import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
@@ -25,7 +26,9 @@ import static org.mockito.Mockito.when;
 class SendServiceTest {
 
   @Mock
-  private SendClient clientMock;
+  private SendClient sendClientMock;
+  @Mock
+  private SendLegalFactDownloadClient sendLegalFactDownloadClientMock;
   @Mock
   private PdndService pdndServiceMock;
   @Mock
@@ -39,12 +42,20 @@ class SendServiceTest {
 
   @BeforeEach
   void init() {
-    service = new SendServiceImpl(clientMock, organizationServiceMock, pdndServiceMock);
+    service = new SendServiceImpl(
+      sendClientMock,
+      sendLegalFactDownloadClientMock,
+      organizationServiceMock,
+      pdndServiceMock);
   }
 
   @AfterEach
   void verifyNoMoreInteractions() {
-    Mockito.verifyNoMoreInteractions(clientMock, organizationServiceMock, pdndServiceMock);
+    Mockito.verifyNoMoreInteractions(
+      sendClientMock,
+      sendLegalFactDownloadClientMock,
+      organizationServiceMock,
+      pdndServiceMock);
   }
 
   @Test
@@ -60,7 +71,7 @@ class SendServiceTest {
     when(organizationServiceMock.getOrganizationApiKey(organizationId, subUnitCode, accessToken))
         .thenReturn(organizationApiKeys);
     when(pdndServiceMock.resolvePdndAccessToken(organizationId, subUnitCode, accessToken)).thenReturn(voucherToken);
-    when(clientMock.preloadFiles(Mockito.same(request), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
+    when(sendClientMock.preloadFiles(Mockito.same(request), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
       .thenReturn(expectedResult);
 
     // When
@@ -83,7 +94,7 @@ class SendServiceTest {
     when(organizationServiceMock.getOrganizationApiKey(organizationId, subUnitCode, accessToken))
       .thenReturn(organizationApiKeys);
     when(pdndServiceMock.resolvePdndAccessToken(organizationId, subUnitCode, accessToken)).thenReturn(voucherToken);
-    when(clientMock.deliveryNotification(Mockito.same(request), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
+    when(sendClientMock.deliveryNotification(Mockito.same(request), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
       .thenReturn(expectedResult);
 
     // When
@@ -106,7 +117,7 @@ class SendServiceTest {
     when(organizationServiceMock.getOrganizationApiKey(organizationId, subUnitCode, accessToken))
       .thenReturn(organizationApiKeys);
     when(pdndServiceMock.resolvePdndAccessToken(organizationId, subUnitCode, accessToken)).thenReturn(voucherToken);
-    when(clientMock.notificationStatus(Mockito.same(notificationRequestId), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
+    when(sendClientMock.notificationStatus(Mockito.same(notificationRequestId), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
       .thenReturn(expectedResult);
 
     // When
@@ -130,7 +141,7 @@ class SendServiceTest {
     when(organizationServiceMock.getOrganizationApiKey(organizationId, subUnitCode, accessToken))
       .thenReturn(organizationApiKeys);
     when(pdndServiceMock.resolvePdndAccessToken(organizationId, subUnitCode, accessToken)).thenReturn(voucherToken);
-    when(clientMock.retrieveNotificationPrice(Mockito.same(paTaxId), Mockito.same(nav), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
+    when(sendClientMock.retrieveNotificationPrice(Mockito.same(paTaxId), Mockito.same(nav), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
       .thenReturn(expectedResult);
 
     // When
@@ -153,7 +164,7 @@ class SendServiceTest {
     when(organizationServiceMock.getOrganizationApiKey(organizationId, subUnitCode, accessToken))
       .thenReturn(organizationApiKeys);
     when(pdndServiceMock.resolvePdndAccessToken(organizationId, subUnitCode, accessToken)).thenReturn(voucherToken);
-    when(clientMock.getLegalFacts(Mockito.same(sendNotificationId), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
+    when(sendClientMock.getLegalFacts(Mockito.same(sendNotificationId), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
       .thenReturn(expectedResult);
 
     // When
@@ -170,18 +181,18 @@ class SendServiceTest {
     OrganizationApiKeys organizationApiKeys = new OrganizationApiKeys();
     organizationApiKeys.setApiKey("apiKey");
 
-    String sendNotificationId = "SEND_NOTIFICATION_ID";
+    String iun = "IUN";
     String legalFactId = "LEGAL_FACT_ID";
     LegalFactDownloadMetadataResponseDTO expectedResult = new LegalFactDownloadMetadataResponseDTO();
 
     when(organizationServiceMock.getOrganizationApiKey(organizationId, subUnitCode, accessToken))
       .thenReturn(organizationApiKeys);
     when(pdndServiceMock.resolvePdndAccessToken(organizationId, subUnitCode, accessToken)).thenReturn(voucherToken);
-    when(clientMock.getLegalFactDownloadMetadata(Mockito.same(sendNotificationId), Mockito.same(legalFactId), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
+    when(sendClientMock.getLegalFactDownloadMetadata(Mockito.same(iun), Mockito.same(legalFactId), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
       .thenReturn(expectedResult);
 
     // When
-    LegalFactDownloadMetadataResponseDTO actualResult = service.getLegalFactDownloadMetadata(sendNotificationId, legalFactId, organizationId, subUnitCode, accessToken);
+    LegalFactDownloadMetadataResponseDTO actualResult = service.getLegalFactDownloadMetadata(iun, legalFactId, organizationId, subUnitCode, accessToken);
 
     // Then
     Assertions.assertSame(expectedResult, actualResult);
@@ -201,6 +212,58 @@ class SendServiceTest {
 
     // Then
     Assertions.assertEquals(ErrorCodeConstants.ERROR_CODE_SEND_API_KEY_NOT_FOUND, result.getCode());
+  }
+
+  @Test
+  void whenDownloadLegalFactThenInvokeClient() {
+    // Given
+    String iun = "IUN";
+    String legalFactId = "LEGAL_FACT_ID";
+    long organizationId = 123L;
+    OrganizationApiKeys organizationApiKeys = new OrganizationApiKeys();
+    organizationApiKeys.setApiKey("apiKey");
+
+    LegalFactDownloadMetadataResponseDTO legalFactDownloadMetadataDTO = new LegalFactDownloadMetadataResponseDTO();
+    legalFactDownloadMetadataDTO.setUrl("https://example.com/legalfact.pdf");
+    byte[] expectedResult = new byte[]{1, 2, 3};
+
+    when(organizationServiceMock.getOrganizationApiKey(organizationId, subUnitCode, accessToken))
+      .thenReturn(organizationApiKeys);
+    when(pdndServiceMock.resolvePdndAccessToken(organizationId, subUnitCode, accessToken)).thenReturn(voucherToken);
+    when(sendClientMock.getLegalFactDownloadMetadata(Mockito.same(iun), Mockito.same(legalFactId), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
+      .thenReturn(legalFactDownloadMetadataDTO);
+    when(sendLegalFactDownloadClientMock.downloadLegalFact(Mockito.same(legalFactDownloadMetadataDTO)))
+      .thenReturn(expectedResult);
+
+    // When
+    byte[] actualResult = service.downloadLegalFact(iun, legalFactId, organizationId, subUnitCode, accessToken);
+
+    // Then
+    Assertions.assertSame(expectedResult, actualResult);
+  }
+
+  @Test
+  void givenNoMetadataUrlWhenDownloadLegalFactThenNotFoundException() {
+    // Given
+    String iun = "IUN";
+    String legalFactId = "LEGAL_FACT_ID";
+    long organizationId = 123L;
+    OrganizationApiKeys organizationApiKeys = new OrganizationApiKeys();
+    organizationApiKeys.setApiKey("apiKey");
+
+    LegalFactDownloadMetadataResponseDTO legalFactDownloadMetadataDTO = new LegalFactDownloadMetadataResponseDTO();
+
+    when(organizationServiceMock.getOrganizationApiKey(organizationId, subUnitCode, accessToken))
+      .thenReturn(organizationApiKeys);
+    when(pdndServiceMock.resolvePdndAccessToken(organizationId, subUnitCode, accessToken)).thenReturn(voucherToken);
+    when(sendClientMock.getLegalFactDownloadMetadata(Mockito.same(iun), Mockito.same(legalFactId), Mockito.same(organizationApiKeys.getApiKey()), Mockito.same(voucherToken)))
+      .thenReturn(legalFactDownloadMetadataDTO);
+
+    // When
+    NotFoundException notFoundException = Assertions.assertThrows(NotFoundException.class, () -> service.downloadLegalFact(iun, legalFactId, organizationId, subUnitCode, accessToken));
+
+    // Then
+    Assertions.assertEquals(ErrorCodeConstants.ERROR_CODE_LEGAL_FACT_URL_NOT_FOUND, notFoundException.getCode());
   }
 
 }

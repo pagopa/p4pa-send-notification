@@ -11,4 +11,5 @@ public interface SendService {
   NotificationPriceResponseV23DTO retrieveNotificationPrice(String paTaxId, String noticeCode, Long organizationId, String subUnitCode, String accessToken);
   List<LegalFactListElementV20DTO> getLegalFacts(String iun, Long organizationId, String subUnitCode, String accessToken);
   LegalFactDownloadMetadataResponseDTO getLegalFactDownloadMetadata(String iun, String legalFactId, Long organizationId, String subUnitCode, String accessToken);
+  byte[] downloadLegalFact(String iun, String legalFactId, Long organizationId, String subUnitCode, String accessToken);
 }

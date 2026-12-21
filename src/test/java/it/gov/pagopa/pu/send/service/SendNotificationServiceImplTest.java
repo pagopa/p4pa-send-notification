@@ -9,6 +9,7 @@ import it.gov.pagopa.pu.organization.dto.generated.OrganizationApiKey;
 import it.gov.pagopa.pu.organization.dto.generated.OrganizationApiKeyType;
 import it.gov.pagopa.pu.send.connector.organization.service.OrgSubUnitService;
 import it.gov.pagopa.pu.send.connector.organization.service.OrganizationService;
+import it.gov.pagopa.pu.send.connector.pagopa.send.SendService;
 import it.gov.pagopa.pu.send.connector.workflow.service.WorkflowService;
 import it.gov.pagopa.pu.send.dto.*;
 import it.gov.pagopa.pu.send.dto.generated.*;
@@ -88,6 +89,8 @@ class SendNotificationServiceImplTest {
   private PagedSendNotificationAndCampaignViewDTOMapper pagedSendNotificationAndCampaignViewDTOMapperMock;
   @Mock
   private CampaignRepository campaignRepositoryMock;
+  @Mock
+  private SendService sendServiceMock;
 
   @InjectMocks
   private SendNotificationServiceImpl sendNotificationService;
@@ -108,7 +111,8 @@ class SendNotificationServiceImplTest {
       sendNotificationPaidServiceMock,
       dataCipherServiceMock,
       pagedSendNotificationAndCampaignViewDTOMapperMock,
-      campaignRepositoryMock
+      campaignRepositoryMock,
+      sendServiceMock
     );
   }
 
@@ -581,28 +585,31 @@ class SendNotificationServiceImplTest {
     String notificationId = "123";
     LegalFactCategoryDTO category = LegalFactCategoryDTO.SENDER_ACK;
     String fileName = "test.pdf";
-    InputStream inputStreamMock = mock(InputStream.class);
     String expectedUrl = "test.pdf";
     OffsetDateTime now = OffsetDateTime.of(2026,7,1,12,0,0,0,ZoneOffset.UTC);
+    String accessToken = "accessToken";
+    byte[] fileContent = "TEST FILE HASH P4PA SEND".getBytes();
 
     SendNotificationNoPII notification = new SendNotificationNoPII();
     notification.setSendNotificationId(notificationId);
     notification.setOrganizationId(1L);
+    notification.setOrgSubUnitCode("SUB01");
+    notification.setIun("IUN");
     notification.setLegalFacts(new ArrayList<>());
 
     try(MockedStatic<OffsetDateTime> offsetDateTimeMock = Mockito.mockStatic(OffsetDateTime.class)) {
-      when(sendNotificationNoPIIRepositoryMock.findById(notificationId)).thenReturn(Optional.of(notification));
-      when(fileStorerServiceMock.saveToSharedFolder(1L, notificationId, inputStreamMock, fileName))
+      when(sendServiceMock.downloadLegalFact(notification.getIun(), fileName, notification.getOrganizationId(), notification.getOrgSubUnitCode(), accessToken))
+        .thenReturn(fileContent);
+      when(fileStorerServiceMock.saveToSharedFolder(1L, notificationId, fileContent, fileName))
         .thenReturn(expectedUrl);
       offsetDateTimeMock.when(()->OffsetDateTime.now(Constants.ZONEID)).thenReturn(now);
 
       // When
       Assertions.assertDoesNotThrow(() ->
-        sendNotificationService.downloadSendLegalFact(notificationId, category, fileName, inputStreamMock)
+        sendNotificationService.downloadSendLegalFact(notification, category, fileName, accessToken)
       );
 
       // Then
-      verify(fileStorerServiceMock).saveToSharedFolder(1L, notificationId, inputStreamMock, fileName);
       verify(sendNotificationNoPIIRepositoryMock).addLegalFact(eq(notificationId), argThat(fact ->
         fact.getFileName().equals(fileName) &&
           fact.getUrl().equals(expectedUrl) &&
@@ -617,27 +624,30 @@ class SendNotificationServiceImplTest {
     String notificationId = "123";
     LegalFactCategoryDTO category = LegalFactCategoryDTO.SENDER_ACK;
     String fileName = "test.pdf";
-    InputStream inputStreamMock = mock(InputStream.class);
     String expectedUrl = "test.pdf";
     OffsetDateTime now = OffsetDateTime.of(2026,7,1,12,0,0,0,ZoneOffset.UTC);
+    String accessToken = "accessToken";
+    byte[] fileContent = "TEST FILE HASH P4PA SEND".getBytes();
 
     SendNotificationNoPII notification = new SendNotificationNoPII();
     notification.setSendNotificationId(notificationId);
     notification.setOrganizationId(1L);
+    notification.setOrgSubUnitCode("SUB01");
+    notification.setIun("IUN");
 
     try(MockedStatic<OffsetDateTime> offsetDateTimeMock = Mockito.mockStatic(OffsetDateTime.class)) {
-      when(sendNotificationNoPIIRepositoryMock.findById(notificationId)).thenReturn(Optional.of(notification));
-      when(fileStorerServiceMock.saveToSharedFolder(1L, notificationId, inputStreamMock, fileName))
+      when(sendServiceMock.downloadLegalFact(notification.getIun(), fileName, notification.getOrganizationId(), notification.getOrgSubUnitCode(), accessToken))
+        .thenReturn(fileContent);
+      when(fileStorerServiceMock.saveToSharedFolder(1L, notificationId, fileContent, fileName))
         .thenReturn(expectedUrl);
       offsetDateTimeMock.when(()->OffsetDateTime.now(Constants.ZONEID)).thenReturn(now);
 
       // When
       Assertions.assertDoesNotThrow(() ->
-        sendNotificationService.downloadSendLegalFact(notificationId, category, fileName, inputStreamMock)
+        sendNotificationService.downloadSendLegalFact(notification, category, fileName, accessToken)
       );
 
       // Then
-      verify(fileStorerServiceMock).saveToSharedFolder(1L, notificationId, inputStreamMock, fileName);
       verify(sendNotificationNoPIIRepositoryMock).addLegalFact(eq(notificationId), argThat(fact ->
         fact.getFileName().equals(fileName) &&
           fact.getUrl().equals(expectedUrl) &&
@@ -650,10 +660,9 @@ class SendNotificationServiceImplTest {
   @Test
   void givenExistingCategoryFileWhenDownloadSendLegalFactThenThrowFileAlreadyExistsException() {
     // Given
-    String id = "123";
     String fileName = "file.pdf";
     LegalFactCategoryDTO category = LegalFactCategoryDTO.SENDER_ACK;
-    InputStream inputStreamMock = mock(InputStream.class);
+    String accessToken = "accessToken";
 
     LegalFactDTO existingFact = LegalFactDTO.builder()
       .category(category)
@@ -662,11 +671,9 @@ class SendNotificationServiceImplTest {
     SendNotificationNoPII notification = new SendNotificationNoPII();
     notification.setLegalFacts(List.of(existingFact));
 
-    when(sendNotificationNoPIIRepositoryMock.findById(id)).thenReturn(Optional.of(notification));
-
     // When & Then
     FileAlreadyExistsException exception = Assertions.assertThrows(FileAlreadyExistsException.class, () ->
-      sendNotificationService.downloadSendLegalFact(id, category, fileName, inputStreamMock)
+      sendNotificationService.downloadSendLegalFact(notification, category, fileName, accessToken)
     );
 
     Assertions.assertEquals("LEGAL_FACT_ALREADY_EXISTS", exception.getCode());

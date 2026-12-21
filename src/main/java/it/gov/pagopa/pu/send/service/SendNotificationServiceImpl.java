@@ -7,6 +7,7 @@ import it.gov.pagopa.pu.organization.dto.generated.Organization;
 import it.gov.pagopa.pu.organization.dto.generated.OrganizationApiKeyType;
 import it.gov.pagopa.pu.send.connector.organization.service.OrgSubUnitService;
 import it.gov.pagopa.pu.send.connector.organization.service.OrganizationService;
+import it.gov.pagopa.pu.send.connector.pagopa.send.SendService;
 import it.gov.pagopa.pu.send.connector.workflow.service.WorkflowService;
 import it.gov.pagopa.pu.send.dto.DocumentDTO;
 import it.gov.pagopa.pu.send.dto.PuPayment;
@@ -69,6 +70,7 @@ public class SendNotificationServiceImpl implements SendNotificationService {
   private final DataCipherService dataCipherService;
   private final PagedSendNotificationAndCampaignViewDTOMapper pagedSendNotificationAndCampaignViewDTOMapper;
   private final CampaignRepository campaignRepository;
+  private final SendService sendService;
 
   public SendNotificationServiceImpl(
     @Value("${fileshare-public-base-url}") String fileShareBaseUrl,
@@ -85,7 +87,7 @@ public class SendNotificationServiceImpl implements SendNotificationService {
     SendNotificationPaidService sendNotificationPaidService,
     DataCipherService dataCipherService,
     PagedSendNotificationAndCampaignViewDTOMapper pagedSendNotificationAndCampaignViewDTOMapper,
-    CampaignRepository campaignRepository
+    CampaignRepository campaignRepository, SendService sendService
   ) {
     this.fileShareBaseUrl = fileShareBaseUrl;
     this.sendNotificationPIIRepository = sendNotificationPIIRepository;
@@ -102,6 +104,7 @@ public class SendNotificationServiceImpl implements SendNotificationService {
     this.dataCipherService = dataCipherService;
     this.pagedSendNotificationAndCampaignViewDTOMapper = pagedSendNotificationAndCampaignViewDTOMapper;
     this.campaignRepository = campaignRepository;
+    this.sendService = sendService;
   }
 
   @Transactional
@@ -110,7 +113,7 @@ public class SendNotificationServiceImpl implements SendNotificationService {
     Long organizationId = createNotificationRequest.getOrganizationId();
 
     Organization org = organizationService.getOrganization(organizationId, accessToken);
-    if(org == null) {
+    if (org == null) {
       throw new NotFoundException(ErrorCodeConstants.ERROR_CODE_ORGANIZATION_NOT_FOUND,
         String.format("Organization having orgId %s not found", organizationId));
     }
@@ -139,7 +142,7 @@ public class SendNotificationServiceImpl implements SendNotificationService {
       .builder()
       .sendNotificationId(sendNotification.getSendNotificationId())
       .status(sendNotification.getStatus().name())
-      .preloadUrl(fileShareBaseUrl+"/organization/"+ sendNotification.getOrganizationId()+"/send-files/"+ sendNotification.getSendNotificationId())
+      .preloadUrl(fileShareBaseUrl + "/organization/" + sendNotification.getOrganizationId() + "/send-files/" + sendNotification.getSendNotificationId())
       .build();
   }
 
@@ -181,8 +184,7 @@ public class SendNotificationServiceImpl implements SendNotificationService {
       deleteSendNotificationFiles(notification);
       sendNotificationPIIRepository.delete(notification);
       sendNotificationStatusHandlerService.handleDeletedSendNotification(notification);
-    }
-    else
+    } else
       throw new InvalidStatusException(ErrorCodeConstants.ERROR_CODE_INVALID_NOTIFICATION_STATUS, "Cannot delete notification with status %s".formatted(notification.getStatus()));
   }
 
@@ -205,7 +207,7 @@ public class SendNotificationServiceImpl implements SendNotificationService {
   @Override
   public SendNotificationDTO findSendNotificationByOrgIdAndNav(Long organizationId, String nav) {
     return sendNotificationDTOMapper.mapToSendNotificationDTO(sendNotificationNoPIIRepository.findByOrganizationIdAndNav(organizationId, nav)
-      .orElseThrow(() -> new SendNotificationNotFoundException("Notification not found with orgId "+organizationId+" and nav " + nav)));
+      .orElseThrow(() -> new SendNotificationNotFoundException("Notification not found with orgId " + organizationId + " and nav " + nav)));
   }
 
   @Override
@@ -214,14 +216,20 @@ public class SendNotificationServiceImpl implements SendNotificationService {
   }
 
   @Override
-  public void downloadSendLegalFact(String sendNotificationId, LegalFactCategoryDTO category, String fileName, InputStream inputStream) {
-    SendNotificationNoPII notification = findSendNotification(sendNotificationId);
-    if (notification.getLegalFacts()!=null && notification.getLegalFacts().stream().anyMatch(fact -> fact.getFileName().equals(fileName)))
-      throw new FileAlreadyExistsException(ErrorCodeConstants.ERROR_CODE_LEGAL_FACT_ALREADY_EXISTS, "Legal-fact having "+fileName+" fileName already exists");
+  public void downloadSendLegalFact(SendNotificationNoPII notification, LegalFactCategoryDTO category, String fileName, String accessToken) {
+    if (notification.getLegalFacts() != null && notification.getLegalFacts().stream().anyMatch(fact -> fact.getFileName().equals(fileName)))
+      throw new FileAlreadyExistsException(ErrorCodeConstants.ERROR_CODE_LEGAL_FACT_ALREADY_EXISTS, "Legal-fact having " + fileName + " fileName already exists");
 
-    String url = fileStorerService.saveToSharedFolder(notification.getOrganizationId(), sendNotificationId, inputStream, fileName);
+    byte[] bytes = sendService.downloadLegalFact(
+      notification.getIun(),
+      fileName,
+      notification.getOrganizationId(),
+      notification.getOrgSubUnitCode(),
+      accessToken);
 
-    sendNotificationNoPIIRepository.addLegalFact(sendNotificationId, LegalFactDTO.builder()
+    String url = fileStorerService.saveToSharedFolder(notification.getOrganizationId(), notification.getSendNotificationId(), bytes, fileName);
+
+    sendNotificationNoPIIRepository.addLegalFact(notification.getSendNotificationId(), LegalFactDTO.builder()
       .fileName(fileName)
       .url(url)
       .category(category)
@@ -241,7 +249,7 @@ public class SendNotificationServiceImpl implements SendNotificationService {
 
   @Override
   public PagedSendNotificationAndCampaignViewDTO getSendNotifications(SendNotificationRowFiltersDTO filters, String fiscalCode, Pageable pageable) {
-    if(StringUtils.isNotBlank(fiscalCode)){
+    if (StringUtils.isNotBlank(fiscalCode)) {
       filters.setFiscalCodeHash(dataCipherService.hash(fiscalCode));
     }
     Page<SendNotificationNoPII> sendNotificationsPage = sendNotificationNoPIIRepository.findOrganizationSendNotificationsByFilters(filters, pageable);
@@ -250,8 +258,8 @@ public class SendNotificationServiceImpl implements SendNotificationService {
       .map(SendNotificationNoPII::getCampaignId)
       .filter(Objects::nonNull)
       .collect(Collectors.toSet());
-    Map<String, Campaign> campaignMap = CollectionUtils.isEmpty(campaignIds)? Map.of() : campaignRepository.findAllById(campaignIds).stream()
-        .collect(Collectors.toMap(Campaign::getCampaignId, Function.identity()));
+    Map<String, Campaign> campaignMap = CollectionUtils.isEmpty(campaignIds) ? Map.of() : campaignRepository.findAllById(campaignIds).stream()
+      .collect(Collectors.toMap(Campaign::getCampaignId, Function.identity()));
 
     return pagedSendNotificationAndCampaignViewDTOMapper.map(sendNotificationsPage, campaignMap);
   }
@@ -259,7 +267,7 @@ public class SendNotificationServiceImpl implements SendNotificationService {
   private void updateFileStatusAndDownloadDate(String sendNotificationId, DocumentDTO doc, LoadFileRequest loadFileRequest, Long organizationId) {
     NotificationUtils.validateStatus(FileStatus.WAITING, doc.getStatus());
     try {
-      String fileName = sendNotificationId +"_" + doc.getFileName();
+      String fileName = sendNotificationId + "_" + doc.getFileName();
       InputStream file = fileStorerService.retrieveFile(organizationId, sendNotificationId, fileName);
       if (!FileUtils.calculateFileHash(file).equals(loadFileRequest.getDigest()))
         throw new InvalidSignatureException("File " + doc.getFileName() + " has not a valid signature");
@@ -294,7 +302,7 @@ public class SendNotificationServiceImpl implements SendNotificationService {
     // Delete attachments
     sendNotification.getRecipients().forEach(recipient -> {
       List<PuPayment> puPayments = recipient.getPuPayments();
-      if(puPayments!=null) {
+      if (puPayments != null) {
         recipient.getPuPayments().forEach(puPayment -> {
           Optional.ofNullable(puPayment.getPayment().getPagoPa())
             .map(PagoPa::getAttachment)
