@@ -516,4 +516,19 @@ class SendNotificationNoPIIRepositoryExtImplTest extends BaseMongoRepositoryTest
     assertEquals(0L, result.getTotalElements());
     assertTrue(result.getContent().isEmpty());
   }
+
+  @Test
+  void whenUpdateNotificationIunAndStatusThenOk() {
+    String sendNotificationId = "SENDNOTIFICATIONID";
+    String iun = "IUN";
+    NotificationStatus status = NotificationStatus.SENDING;
+
+    when(mongoTemplateMock.updateFirst(Mockito.any(Query.class), Mockito.any(Update.class), Mockito.eq(
+      SendNotificationNoPII.class))).thenReturn(updateResult);
+    when(updateResult.getModifiedCount()).thenReturn(1L);
+
+    UpdateResult result = repository.updateNotificationIunAndStatus(sendNotificationId,iun, status);
+
+    assertEquals(1L, result.getModifiedCount());
+  }
 }
