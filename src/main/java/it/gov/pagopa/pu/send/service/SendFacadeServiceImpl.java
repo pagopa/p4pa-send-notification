@@ -177,14 +177,21 @@ public class SendFacadeServiceImpl implements SendFacadeService {
     SendNotificationNoPII notification = findSendNotification(sendNotificationId);
 
     // Validate status
-    if (!notification.getStatus().equals(NotificationStatus.IN_VALIDATION) && !notification.getStatus().equals(NotificationStatus.ACCEPTED))
+    boolean lateAcceptedWithoutIun = notification.getIun() == null
+      && notification.getStatus().compareTo(NotificationStatus.ACCEPTED) > 0
+      && !notification.getStatus().equals(NotificationStatus.REFUSED);
+    if (!notification.getStatus().equals(NotificationStatus.IN_VALIDATION) && !notification.getStatus().equals(NotificationStatus.ACCEPTED) && !lateAcceptedWithoutIun)
       NotificationUtils.validateStatus(NotificationStatus.IN_VALIDATION, notification.getStatus());
 
     NewNotificationRequestStatusResponseV25DTO notificationStatus = sendService.notificationStatus(notification.getNotificationRequestId(), notification.getOrganizationId(), notification.getOrgSubUnitCode(), accessToken);
     if (notification.getIun() == null && notificationStatus != null && notificationStatus.getIun() != null) {
-      sendNotificationNoPIIRepository.updateNotificationIun(sendNotificationId, notificationStatus.getIun());
+      if (lateAcceptedWithoutIun) {
+        sendNotificationNoPIIRepository.updateNotificationIun(sendNotificationId, notificationStatus.getIun());
+      } else {
+        sendNotificationNoPIIRepository.updateNotificationIunAndStatus(sendNotificationId, notificationStatus.getIun(), NotificationStatus.ACCEPTED);
+        notification.setStatus(NotificationStatus.ACCEPTED);
+      }
       notification.setIun(notificationStatus.getIun());
-      notification.setStatus(NotificationStatus.ACCEPTED);
     }
     SendNotificationDTO sendNotificationDTO = sendNotificationDTOMapper.mapToSendNotificationDTO(notification);
 

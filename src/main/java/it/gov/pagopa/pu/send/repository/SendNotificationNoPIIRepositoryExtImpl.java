@@ -142,9 +142,7 @@ public class SendNotificationNoPIIRepositoryExtImpl implements SendNotificationN
   public UpdateResult updateNotificationIun(String sendNotificationId, String iun) {
     return updateFirst(
       Query.query(Criteria.where(Fields.sendNotificationId).is(sendNotificationId)),
-      new Update()
-        .set(Fields.iun, iun)
-        .set(Fields.status, NotificationStatus.ACCEPTED)
+      new Update().set(Fields.iun, iun)
     );
   }
 
@@ -411,5 +409,15 @@ public class SendNotificationNoPIIRepositoryExtImpl implements SendNotificationN
       query.addCriteria(Criteria.where(FIELD_RECIPIENT_FISCAL_CODE_HASH).is(filters.getFiscalCodeHash()));
     }
     return query;
+  }
+
+  @Override
+  public UpdateResult updateNotificationIunAndStatus(String sendNotificationId, String iun, NotificationStatus newStatus) {
+    return updateFirst(
+      Query.query(Criteria.where(Fields.sendNotificationId).is(sendNotificationId)),
+      new Update()
+        .set(Fields.iun, iun)
+        .set(Fields.status, newStatus)
+    );
   }
 }

@@ -13,6 +13,7 @@ import it.gov.pagopa.pu.send.enums.FileStatus;
 import it.gov.pagopa.pu.send.enums.NotificationStatus;
 import it.gov.pagopa.pu.send.exception.InvalidStatusException;
 import it.gov.pagopa.pu.send.exception.SendNotificationNotFoundException;
+import it.gov.pagopa.pu.send.exception.StatusAlreadyProcessedException;
 import it.gov.pagopa.pu.send.exception.common.NotFoundException;
 import it.gov.pagopa.pu.send.exception.common.RestInvokeConflictException;
 import it.gov.pagopa.pu.send.mapper.SendLegalFactMapper;
@@ -339,7 +340,7 @@ class SendFacadeServiceImplTest {
     assertNotNull(result);
     Assertions.assertSame(expectedResult, result);
     verify(sendNotificationNoPIIRepositoryMock, times(1))
-      .updateNotificationIun(sendNotificationId, response.getIun());
+      .updateNotificationIunAndStatus(sendNotificationId, response.getIun(), NotificationStatus.ACCEPTED);
   }
 
   @Test
@@ -377,7 +378,7 @@ class SendFacadeServiceImplTest {
     assertNotNull(result);
     Assertions.assertSame(expectedResult, result);
     verify(sendNotificationNoPIIRepositoryMock, times(1))
-      .updateNotificationIun(sendNotificationId, response.getIun());
+      .updateNotificationIunAndStatus(sendNotificationId, response.getIun(), NotificationStatus.ACCEPTED);
   }
 
   @Test
@@ -447,7 +448,7 @@ class SendFacadeServiceImplTest {
     assertNotNull(result);
     Assertions.assertSame(expectedResult, result);
     verify(sendNotificationNoPIIRepositoryMock, times(1))
-      .updateNotificationIun(sendNotificationId, response.getIun());
+      .updateNotificationIunAndStatus(sendNotificationId, response.getIun(), NotificationStatus.ACCEPTED);
     verify(sendNotificationNoPIIRepositoryMock, times(1))
       .updateNotificationStatusById(sendNotificationId, NotificationStatus.REFUSED, List.of(error));
   }
@@ -584,7 +585,7 @@ class SendFacadeServiceImplTest {
     assertNotNull(result);
     assertEquals(expectedDTO, result);
     verify(sendNotificationDTOMapperMock).mapToSendNotificationDTO(notification);
-    verify(sendNotificationNoPIIRepositoryMock).updateNotificationIun(sendNotificationId, "IUN");
+    verify(sendNotificationNoPIIRepositoryMock).updateNotificationIunAndStatus(sendNotificationId, "IUN", NotificationStatus.ACCEPTED);
   }
 
 
@@ -1189,4 +1190,84 @@ class SendFacadeServiceImplTest {
     );
   }
 
+  @Test
+  void givenLateAcceptedWithoutIunWhenNotificationStatusThenUpdateOnlyIun() {
+    // Given
+    String accessToken = "accessToken";
+    String sendNotificationId = "sendNotificationId";
+    String notificationRequestId = "notificationRequestId";
+    Long organizationId = 1L;
+    String orgSubUnitCode = "orgSubUnitCode";
+    String iun = "iun";
+
+    NewNotificationRequestStatusResponseV25DTO response = new NewNotificationRequestStatusResponseV25DTO();
+    response.setIun(iun);
+
+    SendNotificationNoPII notification = SendNotificationNoPII.builder()
+      .sendNotificationId(sendNotificationId)
+      .organizationId(organizationId)
+      .orgSubUnitCode(orgSubUnitCode)
+      .notificationRequestId(notificationRequestId)
+      .status(NotificationStatus.DELIVERING)
+      .build();
+
+    SendNotificationDTO expectedResult = new SendNotificationDTO();
+    UpdateResult updateResult = UpdateResult.acknowledged(1, 1L, null);
+
+    when(sendNotificationNoPIIRepositoryMock.findById(sendNotificationId))
+      .thenReturn(Optional.of(notification));
+    when(sendServiceMock.notificationStatus(notificationRequestId, organizationId, orgSubUnitCode, accessToken))
+      .thenReturn(response);
+    when(sendNotificationNoPIIRepositoryMock.updateNotificationIun(sendNotificationId, iun))
+      .thenReturn(updateResult);
+    when(sendNotificationDTOMapperMock.mapToSendNotificationDTO(Mockito.same(notification)))
+      .thenReturn(expectedResult);
+
+    // When
+    SendNotificationDTO result = sendService.notificationStatus(sendNotificationId, accessToken);
+
+    // Then
+    assertSame(expectedResult, result);
+    assertEquals(NotificationStatus.DELIVERING, notification.getStatus());
+    assertEquals(iun, notification.getIun());
+  }
+
+  @Test
+  void givenLateAcceptedWithIunWhenNotificationStatusThenThrowStatusAlreadyProcessed() {
+    // Given
+    String accessToken = "accessToken";
+    String sendNotificationId = "sendNotificationId";
+
+    SendNotificationNoPII notification = SendNotificationNoPII.builder()
+      .sendNotificationId(sendNotificationId)
+      .iun("iun")
+      .status(NotificationStatus.DELIVERING)
+      .build();
+
+    when(sendNotificationNoPIIRepositoryMock.findById(sendNotificationId))
+      .thenReturn(Optional.of(notification));
+
+    // When / Then
+    assertThrows(StatusAlreadyProcessedException.class,
+      () -> sendService.notificationStatus(sendNotificationId, accessToken));
+  }
+
+  @Test
+  void givenRefusedNotificationWithoutIunWhenNotificationStatusThenThrowStatusAlreadyProcessed() {
+    // Given
+    String accessToken = "accessToken";
+    String sendNotificationId = "sendNotificationId";
+
+    SendNotificationNoPII notification = SendNotificationNoPII.builder()
+      .sendNotificationId(sendNotificationId)
+      .status(NotificationStatus.REFUSED)
+      .build();
+
+    when(sendNotificationNoPIIRepositoryMock.findById(sendNotificationId))
+      .thenReturn(Optional.of(notification));
+
+    // When / Then
+    assertThrows(StatusAlreadyProcessedException.class,
+      () -> sendService.notificationStatus(sendNotificationId, accessToken));
+  }
 }
