@@ -27,9 +27,6 @@ import it.gov.pagopa.pu.workflowhub.dto.generated.WorkflowCreatedDTO;
 import it.gov.pagopa.send.dto.generated.*;
 import it.gov.pagopa.send.dto.generated.PreLoadResponseDTO.HttpMethodEnum;
 import it.gov.pagopa.send.dto.generated.StreamMetadataResponseV28DTO.EventTypeEnum;
-import org.apache.hc.client5.http.classic.methods.HttpGet;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.core5.http.io.HttpClientResponseHandler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -44,14 +41,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.*;
 
-import static it.gov.pagopa.pu.send.util.Constants.LEGAL_FACT_ID_PREFIX;
+import static it.gov.pagopa.pu.send.utils.Constants.LEGAL_FACT_ID_PREFIX;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -84,8 +78,6 @@ class SendFacadeServiceImplTest {
   private SendNotificationService sendNotificationServiceMock;
   @Mock
   private SendNotificationStreamEventService sendNotificationTimelineCategoryServiceMock;
-  @Mock
-  private CloseableHttpClient httpClientMock;
 
   @InjectMocks
   private SendFacadeServiceImpl sendService;
@@ -1094,7 +1086,7 @@ class SendFacadeServiceImplTest {
   }
 
   @Test
-  void givenNullLegalFactDownloadMetadataDTOWhenDownloadAndArchiveSendLegalFactThenThrowNotFoundException() {
+  void givenCorrectPreSignedUrlWhenDownloadAndArchiveSendLegalFactThenReturnOk() {
     //GIVEN
     String accessToken = "accessToken";
     String notificationRequestId = "notificationRequestId";
@@ -1106,68 +1098,6 @@ class SendFacadeServiceImplTest {
     String polishedLegalFactId = "sendLegalFact.pdf";
     String legalFactId = LEGAL_FACT_ID_PREFIX + polishedLegalFactId;
 
-    SendNotificationNoPII notification = SendNotificationNoPII.builder()
-      .sendNotificationId(sendNotificationId)
-      .status(NotificationStatus.ACCEPTED)
-      .iun(iun)
-      .organizationId(organizationId)
-      .orgSubUnitCode(orgSubUnitCode)
-      .build();
-
-    when(sendNotificationServiceMock.findSendNotificationByNotificationRequestId(notificationRequestId))
-      .thenReturn(notification);
-    when(sendLegalFactMapperMock.polishLegalFactIdKey(legalFactId))
-      .thenReturn(polishedLegalFactId);
-    when(
-      sendServiceMock.getLegalFactDownloadMetadata(
-        iun,
-        polishedLegalFactId,
-        organizationId,
-        orgSubUnitCode,
-        accessToken
-      )
-    ).thenReturn(null);
-
-    //WHEN
-    NotFoundException notFoundException = assertThrows(
-      NotFoundException.class,
-      () -> sendService.downloadAndArchiveSendLegalFact(
-        notificationRequestId,
-        category,
-        legalFactId,
-        accessToken
-      )
-    );
-
-    //THEN
-    Assertions.assertNotNull(notFoundException);
-    Assertions.assertEquals(
-      "LEGAL_FACT_URL_NOT_FOUND", notFoundException.getCode());
-    Assertions.assertEquals(
-      "Error in fetching SEND LegalFact pre-signed URL for sendNotificationDTO %s, category %s, legalFactId %s".formatted(sendNotificationId, category, polishedLegalFactId),
-      notFoundException.getMessage()
-    );
-    verify(sendLegalFactMapperMock)
-      .mapLegalFactDownloadMetadataFromSend(null);
-  }
-
-  @Test
-  void givenNullPreSignedUrlWhenDownloadAndArchiveSendLegalFactThenThrowNotFoundException() {
-    //GIVEN
-    String accessToken = "accessToken";
-    String notificationRequestId = "notificationRequestId";
-    String sendNotificationId = "sendNotificationId";
-    String iun = "IUN";
-    long organizationId = 1L;
-    String orgSubUnitCode = "orgSubUnitCode";
-    LegalFactCategoryDTO category = LegalFactCategoryDTO.ANALOG_DELIVERY;
-    String polishedLegalFactId = "sendLegalFact.pdf";
-    String legalFactId = LEGAL_FACT_ID_PREFIX + polishedLegalFactId;
-
-    LegalFactDownloadMetadataResponseDTO legalFactDownloadMetadataResponseDTO =
-      new LegalFactDownloadMetadataResponseDTO();
-    LegalFactDownloadMetadataDTO legalFactDownloadMetadataDTO = new LegalFactDownloadMetadataDTO();
-    legalFactDownloadMetadataDTO.setUrl(null);
 
     SendNotificationNoPII notification = SendNotificationNoPII.builder()
       .sendNotificationId(sendNotificationId)
@@ -1180,104 +1110,14 @@ class SendFacadeServiceImplTest {
     when(sendNotificationServiceMock.findSendNotificationByNotificationRequestId(notificationRequestId))
       .thenReturn(notification);
 
-    when(
-      sendServiceMock.getLegalFactDownloadMetadata(
-        iun,
-        polishedLegalFactId,
-        organizationId,
-        orgSubUnitCode,
-        accessToken
-      )
-    ).thenReturn(legalFactDownloadMetadataResponseDTO);
-    when(sendLegalFactMapperMock.mapLegalFactDownloadMetadataFromSend(
-        legalFactDownloadMetadataResponseDTO
-      ))
-      .thenReturn(legalFactDownloadMetadataDTO);
-
     when(sendLegalFactMapperMock.polishLegalFactIdKey(legalFactId))
       .thenReturn(polishedLegalFactId);
-
-    //WHEN
-    NotFoundException notFoundException = assertThrows(
-      NotFoundException.class,
-      () -> sendService.downloadAndArchiveSendLegalFact(
-        notificationRequestId,
-        category,
-        legalFactId,
-        accessToken
-      )
-    );
-
-    //THEN
-    Assertions.assertNotNull(notFoundException);
-    Assertions.assertEquals("LEGAL_FACT_URL_NOT_FOUND", notFoundException.getCode());
-    Assertions.assertEquals(
-      "Error in fetching SEND LegalFact pre-signed URL for sendNotificationDTO %s, category %s, legalFactId %s".formatted(sendNotificationId, category, polishedLegalFactId),
-      notFoundException.getMessage()
-    );
-  }
-
-  @Test
-  void givenCorrectPreSignedUrlWhenDownloadAndArchiveSendLegalFactThenReturnOk() throws IOException {
-    //GIVEN
-    String accessToken = "accessToken";
-    String notificationRequestId = "notificationRequestId";
-    String sendNotificationId = "sendNotificationId";
-    String iun = "IUN";
-    long organizationId = 1L;
-    String orgSubUnitCode = "orgSubUnitCode";
-    LegalFactCategoryDTO category = LegalFactCategoryDTO.ANALOG_DELIVERY;
-    String polishedLegalFactId = "sendLegalFact.pdf";
-    String legalFactId = LEGAL_FACT_ID_PREFIX + polishedLegalFactId;
-    byte[] testBytes = "test".getBytes();
-
-    LegalFactDownloadMetadataResponseDTO legalFactDownloadMetadataResponseDTO =
-      new LegalFactDownloadMetadataResponseDTO();
-    LegalFactDownloadMetadataDTO legalFactDownloadMetadataDTO = new LegalFactDownloadMetadataDTO();
-    legalFactDownloadMetadataDTO.setUrl("http://localhost:8080");
-
-    SendNotificationNoPII notification = SendNotificationNoPII.builder()
-      .sendNotificationId(sendNotificationId)
-      .status(NotificationStatus.ACCEPTED)
-      .iun(iun)
-      .organizationId(organizationId)
-      .orgSubUnitCode(orgSubUnitCode)
-      .build();
-
-    when(sendNotificationServiceMock.findSendNotificationByNotificationRequestId(notificationRequestId))
-      .thenReturn(notification);
-
-    when(
-      sendServiceMock.getLegalFactDownloadMetadata(
-        iun,
-        polishedLegalFactId,
-        organizationId,
-        orgSubUnitCode,
-        accessToken
-      )
-    ).thenReturn(legalFactDownloadMetadataResponseDTO);
-    when(sendLegalFactMapperMock.mapLegalFactDownloadMetadataFromSend(
-        legalFactDownloadMetadataResponseDTO
-      ))
-      .thenReturn(legalFactDownloadMetadataDTO);
-
-    when(sendLegalFactMapperMock.polishLegalFactIdKey(legalFactId))
-      .thenReturn(polishedLegalFactId);
-
-    when(
-      httpClientMock.execute(
-        Mockito.isA(HttpGet.class),
-        Mockito.isA(HttpClientResponseHandler.class)
-      )
-    ).thenReturn(testBytes);
-
-    ArgumentCaptor<InputStream> inputStreamArgumentCaptor = ArgumentCaptor.forClass(InputStream.class);
 
     Mockito.doNothing().when(sendNotificationServiceMock).downloadSendLegalFact(
-      Mockito.eq(sendNotificationId),
-      Mockito.eq(category),
-      Mockito.eq(polishedLegalFactId),
-      inputStreamArgumentCaptor.capture()
+      notification,
+      category,
+      polishedLegalFactId,
+      accessToken
     );
 
     //WHEN
@@ -1290,16 +1130,11 @@ class SendFacadeServiceImplTest {
 
     //THEN
     verify(sendNotificationServiceMock).downloadSendLegalFact(
-      Mockito.eq(sendNotificationId),
-      Mockito.eq(category),
-      Mockito.eq(polishedLegalFactId),
-      inputStreamArgumentCaptor.capture()
+      notification,
+      category,
+      polishedLegalFactId,
+      accessToken
     );
-    Assertions.assertArrayEquals(
-      new ByteArrayInputStream(testBytes).readAllBytes(),
-      inputStreamArgumentCaptor.getValue().readAllBytes()
-    );
-
   }
 
   @Test

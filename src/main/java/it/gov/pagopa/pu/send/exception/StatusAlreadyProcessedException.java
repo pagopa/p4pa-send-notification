@@ -1,6 +1,6 @@
 package it.gov.pagopa.pu.send.exception;
 
-import it.gov.pagopa.pu.send.util.ErrorCodeConstants;
+import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
 
 public class StatusAlreadyProcessedException extends InvalidStatusException {
 

@@ -4,7 +4,7 @@ import it.gov.pagopa.pu.send.dto.generated.ErrorFieldDTO;
 import it.gov.pagopa.pu.send.dto.generated.SendNotificationErrorDTO;
 import it.gov.pagopa.pu.send.exception.transcoder.ExceptionMessageTranscoded;
 import it.gov.pagopa.pu.send.exception.transcoder.ExceptionMessageTranscoderService;
-import it.gov.pagopa.pu.send.util.Utilities;
+import it.gov.pagopa.pu.send.utils.Utilities;
 import jakarta.persistence.RollbackException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

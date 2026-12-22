@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.send.exception;
 
 import it.gov.pagopa.pu.send.exception.common.BaseBusinessException;
-import it.gov.pagopa.pu.send.util.ErrorCodeConstants;
+import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
 
 public class DeleteFileException extends BaseBusinessException {
 

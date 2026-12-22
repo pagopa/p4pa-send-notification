@@ -6,7 +6,7 @@ import com.mongodb.ServerAddress;
 import com.mongodb.WriteError;
 import it.gov.pagopa.pu.send.config.json.JsonConfig;
 import it.gov.pagopa.pu.send.exception.common.CommonExceptionHandlerTest;
-import it.gov.pagopa.pu.send.util.UtilitiesTest;
+import it.gov.pagopa.pu.send.utils.UtilitiesTest;
 import org.bson.BsonDocument;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

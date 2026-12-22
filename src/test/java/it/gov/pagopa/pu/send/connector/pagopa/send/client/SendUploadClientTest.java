@@ -3,56 +3,58 @@ package it.gov.pagopa.pu.send.connector.pagopa.send.client;
 import it.gov.pagopa.pu.send.connector.pagopa.send.config.PagopaSendApiClientConfig;
 import it.gov.pagopa.pu.send.dto.DocumentDTO;
 import it.gov.pagopa.pu.send.exception.UploadFileException;
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.test.web.client.ExpectedCount;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.test.web.client.match.MockRestRequestMatchers;
+import org.springframework.test.web.client.response.MockRestResponseCreators;
+import org.springframework.web.client.RestClient;
 
-import java.io.IOException;
-import java.net.URI;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 
 @ExtendWith(MockitoExtension.class)
 class SendUploadClientTest {
 
-  @Mock
-  private RestTemplateBuilder restTemplateBuilderMock;
-  @Mock
-  private RestTemplate restTemplateMock;
+  private MockRestServiceServer server;
 
   private SendUploadClient sendUploadClient;
 
   @BeforeEach
   public void setUp() {
-    Mockito.when(restTemplateBuilderMock.build()).thenReturn(restTemplateMock);
+    RestClient.Builder restClientBuilder = RestClient.builder();
+    server = MockRestServiceServer.bindTo(restClientBuilder).ignoreExpectOrder(true).build();
+
     sendUploadClient = new SendUploadClient(
-      restTemplateBuilderMock,
+      restClientBuilder,
       PagopaSendApiClientConfig
         .builder()
         .printBodyWhenError(true)
         .build());
   }
 
+  @AfterEach
+  void clear() {
+    server.verify();
+    server.reset();
+  }
+
   @Test
-  void givenValidFileWhenUploadThenReturnsVersionId() throws IOException {
+  void givenValidFileWhenUploadThenReturnsVersionId() {
     //GIVEN
     String versionId = "VERSIONID";
-    InputStream file = new ByteArrayInputStream("TEST FILE HASH P4PA SEND".getBytes());
+    byte[] fileBytes = "TEST FILE HASH P4PA SEND".getBytes();
 
     DocumentDTO documentDTO = DocumentDTO.builder()
       .fileName("file.pdf")
@@ -63,26 +65,30 @@ class SendUploadClientTest {
       .secret("SECRET")
       .build();
 
-    byte[] fileBytes = file.readAllBytes();
+    server.expect(ExpectedCount.once(), requestTo("https://test.com/upload"))
+      .andExpect(method(HttpMethod.PUT))
+      .andExpect(MockRestRequestMatchers.header(HttpHeaders.CONTENT_TYPE, documentDTO.getContentType()))
+      .andExpect(MockRestRequestMatchers.header("x-amz-meta-secret", documentDTO.getSecret()))
+      .andExpect(MockRestRequestMatchers.header("x-amz-checksum-sha256", documentDTO.getDigest()))
+      .andExpect(MockRestRequestMatchers.content().bytes(fileBytes))
+      .andRespond(MockRestResponseCreators.withSuccess()
+        .body("Success")
+        .header("x-amz-version-id", versionId)
+      );
 
-    HttpHeaders headers = new HttpHeaders();
-    headers.add("x-amz-version-id", versionId);
-
-    ResponseEntity<String> responseEntity = ResponseEntity.ok().headers(headers).body("Success");
-    Mockito.when(restTemplateMock.exchange(eq(URI.create(documentDTO.getUrl())), eq(
-        HttpMethod.PUT), any(), eq(String.class)))
-      .thenReturn(responseEntity);
-
+    // WHEN
     Optional<String> result = sendUploadClient.upload(documentDTO, fileBytes);
+
     // THEN
     assertTrue(result.isPresent());
     assertEquals(versionId, result.get());
+    server.verify();
   }
 
   @Test
-  void givenErrorWhenThenThrowException(){
+  void givenErrorWhenUploadThenThrowException(){
     // Given
-    DocumentDTO doc = DocumentDTO.builder()
+    DocumentDTO documentDTO = DocumentDTO.builder()
       .fileName("file.pdf")
       .digest("9e9LsYp4qQ4bjyGI4Mp/jmBN2jKehKTTaonMr1AJEPU=")
       .contentType("application/pdf")
@@ -92,10 +98,15 @@ class SendUploadClientTest {
       .build();
     byte[] fileBytes = new byte[0];
 
-    Mockito.when(restTemplateMock.exchange(Mockito.eq(URI.create(doc.getUrl())), Mockito.eq(HttpMethod.PUT), any(), eq(String.class)))
-      .thenReturn(ResponseEntity.notFound().build());
+    server.expect(ExpectedCount.once(), requestTo("https://test.com/upload"))
+      .andExpect(method(HttpMethod.PUT))
+      .andExpect(MockRestRequestMatchers.header(HttpHeaders.CONTENT_TYPE, documentDTO.getContentType()))
+      .andExpect(MockRestRequestMatchers.header("x-amz-meta-secret", documentDTO.getSecret()))
+      .andExpect(MockRestRequestMatchers.header("x-amz-checksum-sha256", documentDTO.getDigest()))
+      .andExpect(MockRestRequestMatchers.content().bytes(fileBytes))
+      .andRespond(MockRestResponseCreators.withServerError());
 
     // When, Then
-    Assertions.assertThrows(UploadFileException.class, () ->  sendUploadClient.upload(doc, fileBytes));
+    Assertions.assertThrows(UploadFileException.class, () ->  sendUploadClient.upload(documentDTO, fileBytes));
   }
 }

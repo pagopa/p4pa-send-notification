@@ -2,14 +2,15 @@ package it.gov.pagopa.pu.send.service;
 
 import it.gov.pagopa.pu.send.exception.DeleteFileException;
 import it.gov.pagopa.pu.send.exception.UploadFileException;
-import it.gov.pagopa.pu.send.util.AESUtils;
-import it.gov.pagopa.pu.send.util.ErrorCodeConstants;
-import it.gov.pagopa.pu.send.util.FileUtils;
+import it.gov.pagopa.pu.send.utils.AESUtils;
+import it.gov.pagopa.pu.send.utils.ErrorCodeConstants;
+import it.gov.pagopa.pu.send.utils.FileUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -44,9 +45,9 @@ public class FileStorerService {
     return Path.of(sharedFolder, String.valueOf(organizationId), sendFilePath, sendNotificationId);
   }
 
-  public String saveToSharedFolder(Long organizationId, String sendNotificationId, InputStream inputStream, String fileName) {
-    if (inputStream == null) {
-      throw new UploadFileException(ErrorCodeConstants.ERROR_CODE_MANDATORY_FILE, "InputStream is mandatory");
+  public String saveToSharedFolder(Long organizationId, String sendNotificationId, byte[] fileContent, String fileName) {
+    if (fileContent == null) {
+      throw new UploadFileException(ErrorCodeConstants.ERROR_CODE_MANDATORY_FILE, "fileContent is mandatory");
     }
 
     FileUtils.validateFilename(fileName);
@@ -54,7 +55,7 @@ public class FileStorerService {
 
     Path relativeSendPath =  buildRelativeSendPath(organizationId, sendNotificationId);
     Path absolutePath = concatenatePaths(relativeSendPath.toString(), fileName);
-    try {
+    try(ByteArrayInputStream inputStream = new ByteArrayInputStream(fileContent)) {
       AESUtils.encryptAndSave(fileEncryptPassword, inputStream, absolutePath.getParent(), absolutePath.getFileName().toString());
     } catch (Exception e) {
       throw new UploadFileException(ErrorCodeConstants.ERROR_CODE_UPLOAD_ERROR, "Error uploading file to shared folder %s".formatted(absolutePath));
