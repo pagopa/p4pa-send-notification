@@ -18,8 +18,8 @@ import it.gov.pagopa.pu.send.enums.FileStatus;
 import it.gov.pagopa.pu.send.enums.NotificationStatus;
 import it.gov.pagopa.pu.send.exception.UnknownDebtPositionException;
 import it.gov.pagopa.pu.send.exception.common.NotFoundException;
-import it.gov.pagopa.pu.send.util.DebtPositionUtils;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.DebtPositionUtils;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import it.gov.pagopa.send.dto.generated.NewNotificationRequestV25DTO;
 import it.gov.pagopa.send.dto.generated.NotificationFeePolicyDTO;
 import it.gov.pagopa.send.dto.generated.SentNotificationV25DTO;
@@ -40,8 +40,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static it.gov.pagopa.pu.send.util.faker.DocumentFaker.buildDocument;
-import static it.gov.pagopa.pu.send.util.faker.RecipientFaker.buildRecipient;
+import static it.gov.pagopa.pu.send.utils.faker.DocumentFaker.buildDocument;
+import static it.gov.pagopa.pu.send.utils.faker.RecipientFaker.buildRecipient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)

@@ -64,7 +64,7 @@ See [log configured pattern](/src/main/resources/logback-spring.xml).
 
 ### 🌍 External
 * SEND - PagoPA's service to send legal communications towards citizen:
-  * [OpenAPI](openapi/send-api-external-b2b-pa-bundle.yaml): To obtain access token towards PDND exposed services;
+  * [OpenAPI](openapi/external/send-api-external-b2b-pa-bundle.yaml): To obtain access token towards PDND exposed services;
 
 ## 🔧 Configuration
 
@@ -166,9 +166,26 @@ See [application.yml](src/main/resources/application.yml) for each configurable 
 | SEND_WAIT_TIME_MILLIS            | PDND retry waiting time (milliseconds)                                                                                      | 500                                            |
 | SEND_PRINT_BODY_WHEN_ERROR       | To print body when an error occurs                                                                                          | true                                           |
 
+##### 🌀 KAFKA
+| ENV                                 | DESCRIPTION                                                        | DEFAULT  |
+|-------------------------------------|--------------------------------------------------------------------|----------|
+| KAFKA_BINDER_BROKER                 | Comma separated list of brokers to which the Kafka binder connects |          |
+| KAFKA_CONFIG_METADATA_CLUSTER_CHECK_ENABLED | To enable connectio metadata validation request toward broker      | false    |
+| KAFKA_CONFIG_SASL_MECHANISM         | SASL mechanism                                                     | PLAIN    |
+| KAFKA_CONFIG_SECURITY_PROTOCOL      | Security protocol                                                  | SASL_SSL |
+
+###### 📤 KAFKA PRODUCERS
+| ENV                                   | DESCRIPTION                                       | DEFAULT |
+|---------------------------------------|---------------------------------------------------|---------|
+| KAFKA_AUDIT_TOPIC                     | Topic where to publish audit event                |         |
+| KAFKA_AUDIT_PRODUCER_SASL_JAAS_CONFIG | JAAS Config string used to perform authentication |         |
+| KAFKA_AUDIT_RETRIES                   | Max retries                                       | 180000  |
+| KAFKA_AUDIT_REQUEST_TIMEOUT_MS        | Request timeout (milliseconds)                    | 60000   |
+
 #### 💼 Business logic
 | ENV                       | DESCRIPTION                                                                                | DEFAULT |
 |---------------------------|--------------------------------------------------------------------------------------------|---------|
+| ENABLE_KAFKA_AUDIT_APPENDER | If true, it will send audit data towards kafka topic ($KAFKA_AUDIT_TOPIC). | true |
 | FILESHARE_PUBLIC_BASE_URL | Public base URL towards [p4pa-fileshare](https://github.com/pagopa/p4pa-fileshare) service |         |
 
 #### 🔑 keys

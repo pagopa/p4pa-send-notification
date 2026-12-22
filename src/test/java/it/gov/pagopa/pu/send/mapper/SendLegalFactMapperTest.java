@@ -6,7 +6,7 @@ import it.gov.pagopa.send.dto.generated.LegalFactsIdV20DTO;
 import it.gov.pagopa.pu.send.dto.generated.LegalFactDownloadMetadataDTO;
 import it.gov.pagopa.pu.send.dto.generated.LegalFactIdDTO;
 import it.gov.pagopa.pu.send.dto.generated.LegalFactListElementDTO;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

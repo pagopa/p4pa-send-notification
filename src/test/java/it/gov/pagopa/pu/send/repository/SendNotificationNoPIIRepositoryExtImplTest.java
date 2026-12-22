@@ -9,8 +9,8 @@ import it.gov.pagopa.pu.send.dto.generated.StreamEventSummaryDTO;
 import it.gov.pagopa.pu.send.enums.FileStatus;
 import it.gov.pagopa.pu.send.enums.NotificationStatus;
 import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
-import it.gov.pagopa.pu.send.util.Constants;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.Constants;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import it.gov.pagopa.send.dto.generated.NotificationRequestRefusedProblemErrorDTO;
 import it.gov.pagopa.send.dto.generated.PreLoadResponseDTO;
 import it.gov.pagopa.send.dto.generated.PreLoadResponseDTO.HttpMethodEnum;
@@ -515,5 +515,20 @@ class SendNotificationNoPIIRepositoryExtImplTest extends BaseMongoRepositoryTest
     // Then
     assertEquals(0L, result.getTotalElements());
     assertTrue(result.getContent().isEmpty());
+  }
+
+  @Test
+  void whenUpdateNotificationIunAndStatusThenOk() {
+    String sendNotificationId = "SENDNOTIFICATIONID";
+    String iun = "IUN";
+    NotificationStatus status = NotificationStatus.SENDING;
+
+    when(mongoTemplateMock.updateFirst(Mockito.any(Query.class), Mockito.any(Update.class), Mockito.eq(
+      SendNotificationNoPII.class))).thenReturn(updateResult);
+    when(updateResult.getModifiedCount()).thenReturn(1L);
+
+    UpdateResult result = repository.updateNotificationIunAndStatus(sendNotificationId,iun, status);
+
+    assertEquals(1L, result.getModifiedCount());
   }
 }

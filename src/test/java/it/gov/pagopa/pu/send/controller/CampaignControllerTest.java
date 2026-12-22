@@ -7,8 +7,8 @@ import it.gov.pagopa.pu.send.dto.generated.PagedSendNotifications;
 import it.gov.pagopa.pu.send.dto.generated.RenameCampaignRequest;
 import it.gov.pagopa.pu.send.model.Campaign;
 import it.gov.pagopa.pu.send.service.CampaignService;
-import it.gov.pagopa.pu.send.util.Constants;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.Constants;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -135,7 +135,7 @@ class CampaignControllerTest {
 
     when(campaignServiceMock.getCampaignSendNotifications(filters,fiscalCode,pageable)).thenReturn(expectedResponse);
 
-    ResponseEntity<PagedSendNotifications> response = campaignController.findCampaignSendNotifications(filters.getCampaignId(), filters.getOrganizationId(), filters.getIun(), filters.getDateFrom(), filters.getDateTo(), filters.getStatuses(), fiscalCode, pageable);
+    ResponseEntity<PagedSendNotifications> response = campaignController.findCampaignSendNotifications(filters.getCampaignId(), filters.getOrganizationId(), filters.getIun(), filters.getDateTimeFrom(), filters.getDateTimeTo(), filters.getStatuses(), fiscalCode, pageable);
 
     Assertions.assertNotNull(response);
     Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());

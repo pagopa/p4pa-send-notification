@@ -2,7 +2,7 @@ package it.gov.pagopa.pu.send.mapper;
 
 import it.gov.pagopa.pu.send.dto.generated.SendStreamDTO;
 import it.gov.pagopa.pu.send.model.SendStream;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import it.gov.pagopa.send.dto.generated.StreamMetadataResponseV28DTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

@@ -2,7 +2,7 @@ package it.gov.pagopa.pu.send.service;
 
 import it.gov.pagopa.pu.send.dto.generated.StreamEventSummaryDTO;
 import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
-import it.gov.pagopa.pu.send.util.CampaignCounterRules;
+import it.gov.pagopa.pu.send.utils.CampaignCounterRules;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static it.gov.pagopa.pu.send.util.CampaignCounterRules.COUNTER_RULES;
+import static it.gov.pagopa.pu.send.utils.CampaignCounterRules.COUNTER_RULES;
 
 @Slf4j
 @Service

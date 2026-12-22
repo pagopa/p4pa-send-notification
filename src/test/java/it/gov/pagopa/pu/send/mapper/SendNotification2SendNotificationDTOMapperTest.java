@@ -5,7 +5,7 @@ import it.gov.pagopa.pu.send.dto.PuRecipientNoPIIDTO;
 import it.gov.pagopa.pu.send.dto.generated.*;
 import it.gov.pagopa.pu.send.enums.NotificationStatus;
 import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import it.gov.pagopa.send.dto.generated.NotificationStatusV26DTO;
 import it.gov.pagopa.send.dto.generated.TimelineElementCategoryV27DTO;
 import org.junit.jupiter.api.Test;

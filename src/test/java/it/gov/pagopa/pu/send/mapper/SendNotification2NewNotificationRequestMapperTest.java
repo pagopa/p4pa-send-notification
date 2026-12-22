@@ -3,7 +3,7 @@ package it.gov.pagopa.pu.send.mapper;
 import it.gov.pagopa.pu.send.dto.SendNotification;
 import it.gov.pagopa.pu.send.mapper.pii.SendNotificationPIIMapper;
 import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import it.gov.pagopa.send.dto.generated.*;
 import it.gov.pagopa.send.dto.generated.NewNotificationRequestV25DTO.PhysicalCommunicationTypeEnum;
 import org.junit.jupiter.api.Test;
@@ -15,8 +15,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
-import static it.gov.pagopa.pu.send.util.faker.DocumentFaker.buildDocumentAttachment;
-import static it.gov.pagopa.pu.send.util.faker.SendNotificationFaker.buildSendNotification;
+import static it.gov.pagopa.pu.send.utils.faker.DocumentFaker.buildDocumentAttachment;
+import static it.gov.pagopa.pu.send.utils.faker.SendNotificationFaker.buildSendNotification;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 

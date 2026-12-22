@@ -40,4 +40,5 @@ public interface SendNotificationNoPIIRepositoryExt {
   List<String> findIdsOfUpdatedCampaignsByNotificationUpdateDate(OffsetDateTime latestRecalculationDate);
   Optional<SendNotificationNoPII> updatePaymentStatusByOrganizationIdAndNav(Long organizationId, String nav, InstallmentStatus status);
   Page<SendNotificationNoPII> findOrganizationSendNotificationsByFilters(SendNotificationRowFiltersDTO sendNotificationRowFiltersDTO, Pageable pageable);
+  UpdateResult updateNotificationIunAndStatus(String sendNotificationId, String iun, NotificationStatus newStatus);
 }

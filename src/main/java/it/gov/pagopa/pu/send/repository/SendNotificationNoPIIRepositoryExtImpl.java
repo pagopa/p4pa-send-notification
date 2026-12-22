@@ -11,9 +11,9 @@ import it.gov.pagopa.pu.send.enums.NotificationStatus;
 import it.gov.pagopa.pu.send.model.BaseEntity;
 import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
 import it.gov.pagopa.pu.send.model.SendNotificationNoPII.Fields;
-import it.gov.pagopa.pu.send.util.CampaignCounterRules;
-import it.gov.pagopa.pu.send.util.DateUtils;
-import it.gov.pagopa.pu.send.util.OrgSubUnitCriteriaUtils;
+import it.gov.pagopa.pu.send.utils.CampaignCounterRules;
+import it.gov.pagopa.pu.send.utils.DateUtils;
+import it.gov.pagopa.pu.send.utils.OrgSubUnitCriteriaUtils;
 import it.gov.pagopa.send.dto.generated.NotificationRequestRefusedProblemErrorDTO;
 import it.gov.pagopa.send.dto.generated.PreLoadResponseDTO;
 import org.apache.commons.lang3.StringUtils;
@@ -142,9 +142,7 @@ public class SendNotificationNoPIIRepositoryExtImpl implements SendNotificationN
   public UpdateResult updateNotificationIun(String sendNotificationId, String iun) {
     return updateFirst(
       Query.query(Criteria.where(Fields.sendNotificationId).is(sendNotificationId)),
-      new Update()
-        .set(Fields.iun, iun)
-        .set(Fields.status, NotificationStatus.ACCEPTED)
+      new Update().set(Fields.iun, iun)
     );
   }
 
@@ -332,10 +330,10 @@ public class SendNotificationNoPIIRepositoryExtImpl implements SendNotificationN
     if(StringUtils.isNotBlank(sendNotificationFiltersDTO.getIun())){
       query.addCriteria(Criteria.where(SendNotificationNoPII.Fields.iun).is(sendNotificationFiltersDTO.getIun()));
     }
-    if(sendNotificationFiltersDTO.getDateFrom()!=null && sendNotificationFiltersDTO.getDateTo()!=null){
+    if(sendNotificationFiltersDTO.getDateTimeFrom()!=null && sendNotificationFiltersDTO.getDateTimeTo()!=null){
       query.addCriteria(Criteria.where(BaseEntity.Fields.creationDate)
-        .gte(DateUtils.toLocalDateTime(sendNotificationFiltersDTO.getDateFrom()))
-        .lte(DateUtils.toLocalDateTime(sendNotificationFiltersDTO.getDateTo())));
+        .gte(DateUtils.toLocalDateTime(sendNotificationFiltersDTO.getDateTimeFrom()))
+        .lte(DateUtils.toLocalDateTime(sendNotificationFiltersDTO.getDateTimeTo())));
     }
     if(!CollectionUtils.isEmpty(sendNotificationFiltersDTO.getStatuses())){
       query.addCriteria(Criteria.where(Fields.status).in(sendNotificationFiltersDTO.getStatuses()));
@@ -411,5 +409,15 @@ public class SendNotificationNoPIIRepositoryExtImpl implements SendNotificationN
       query.addCriteria(Criteria.where(FIELD_RECIPIENT_FISCAL_CODE_HASH).is(filters.getFiscalCodeHash()));
     }
     return query;
+  }
+
+  @Override
+  public UpdateResult updateNotificationIunAndStatus(String sendNotificationId, String iun, NotificationStatus newStatus) {
+    return updateFirst(
+      Query.query(Criteria.where(Fields.sendNotificationId).is(sendNotificationId)),
+      new Update()
+        .set(Fields.iun, iun)
+        .set(Fields.status, newStatus)
+    );
   }
 }

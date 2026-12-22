@@ -1,8 +1,8 @@
 package it.gov.pagopa.pu.send.config;
 
 import it.gov.pagopa.pu.send.model.BaseEntity;
-import it.gov.pagopa.pu.send.util.SecurityUtils;
-import it.gov.pagopa.pu.send.util.Utilities;
+import it.gov.pagopa.pu.send.utils.SecurityUtils;
+import it.gov.pagopa.pu.send.utils.Utilities;
 import org.springframework.data.mongodb.core.mapping.event.AbstractMongoEventListener;
 import org.springframework.data.mongodb.core.mapping.event.BeforeConvertEvent;
 import org.springframework.data.mongodb.core.query.Update;

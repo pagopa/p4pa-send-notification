@@ -1,7 +1,7 @@
 package it.gov.pagopa.pu.send.config;
 
-import it.gov.pagopa.pu.send.util.SecurityUtils;
-import it.gov.pagopa.pu.send.util.SecurityUtilsTest;
+import it.gov.pagopa.pu.send.utils.SecurityUtils;
+import it.gov.pagopa.pu.send.utils.SecurityUtilsTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

@@ -75,15 +75,15 @@ public class CampaignController implements CampaignApi {
   }
 
   @Override
-  public ResponseEntity<PagedSendNotifications> findCampaignSendNotifications(String campaignId, Long organizationId, String iun, OffsetDateTime dateFrom, OffsetDateTime dateTo, List<NotificationStatus> statuses, String fiscalCode, Pageable pageable) {
+  public ResponseEntity<PagedSendNotifications> findCampaignSendNotifications(String campaignId, Long organizationId, String iun, OffsetDateTime dateTimeFrom, OffsetDateTime dateTimeTo, List<NotificationStatus> statuses, String fiscalCode, Pageable pageable) {
     log.info("retrieve send notifications for campaign having campaignId {} and organizationId {}", campaignId, organizationId);
     return ResponseEntity.ok(campaignService.getCampaignSendNotifications(
       SendNotificationFiltersDTO.builder()
         .campaignId(campaignId)
         .organizationId(organizationId)
         .iun(iun)
-        .dateFrom(dateFrom)
-        .dateTo(dateTo)
+        .dateTimeFrom(dateTimeFrom)
+        .dateTimeTo(dateTimeTo)
         .statuses(statuses)
         .build(),
       fiscalCode,pageable));

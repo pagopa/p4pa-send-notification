@@ -6,7 +6,6 @@ import it.gov.pagopa.send.dto.generated.LegalFactCategoryDTO;
 import it.gov.pagopa.send.dto.generated.NotificationPriceResponseV23DTO;
 import it.gov.pagopa.send.dto.generated.ProgressResponseElementV28DTO;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -29,6 +28,6 @@ public interface SendFacadeService {
   SendStreamDTO getStream(String streamId, String accessToken);
   List<LegalFactListElementDTO> retrieveLegalFacts(String sendNotificationId, String accessToken);
   LegalFactDownloadMetadataDTO retrieveLegalFactDownloadMetadata(String sendNotificationId, String legalFactId, String accessToken);
-  void downloadAndArchiveSendLegalFact(String notificationRequestId, LegalFactCategoryDTO category, String legalFactId, String accessToken) throws IOException;
+  void downloadAndArchiveSendLegalFact(String notificationRequestId, LegalFactCategoryDTO category, String legalFactId, String accessToken);
   void notifySendNotificationStreamEvents( Map<String, List<StreamEventSummaryDTO>> notificationRequestIdToStreamEventsMap);
 }

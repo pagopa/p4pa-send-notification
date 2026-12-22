@@ -11,7 +11,7 @@ import it.gov.pagopa.pu.send.enums.NotificationStatus;
 import it.gov.pagopa.pu.send.model.SendNotificationNoPII;
 import it.gov.pagopa.pu.send.model.SendTaxonomy;
 import it.gov.pagopa.pu.send.service.SendTaxonomyService;
-import it.gov.pagopa.pu.send.util.TestUtils;
+import it.gov.pagopa.pu.send.utils.TestUtils;
 import it.gov.pagopa.send.dto.generated.LegalFactCategoryDTO;
 import it.gov.pagopa.send.dto.generated.NotificationFeePolicyDTO;
 import it.gov.pagopa.send.dto.generated.SentNotificationV25DTO;
@@ -26,10 +26,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
-import static it.gov.pagopa.pu.send.util.faker.DocumentFaker.buildDocumentDTO;
-import static it.gov.pagopa.pu.send.util.faker.PuPaymentFaker.buildPuPayment;
-import static it.gov.pagopa.pu.send.util.faker.PuRecipientFaker.buildPuRecipient;
-import static it.gov.pagopa.pu.send.util.faker.SendNotificationFaker.buildSendNotification;
+import static it.gov.pagopa.pu.send.utils.faker.DocumentFaker.buildDocumentDTO;
+import static it.gov.pagopa.pu.send.utils.faker.PuPaymentFaker.buildPuPayment;
+import static it.gov.pagopa.pu.send.utils.faker.PuRecipientFaker.buildPuRecipient;
+import static it.gov.pagopa.pu.send.utils.faker.SendNotificationFaker.buildSendNotification;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
